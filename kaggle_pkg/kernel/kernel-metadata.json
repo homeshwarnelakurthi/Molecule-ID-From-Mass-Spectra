@@ -1,0 +1,14 @@
+{
+  "id": "homeshwarrao/casmi26-baseline-v1",
+  "title": "casmi26-baseline-v1",
+  "code_file": "casmi26-baseline.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": false,
+  "dataset_sources": ["homeshwarrao/casmi26-baseline-artifacts", "homeshwarrao/casmi26-candidate-dbs", "metric/rdkit-2026-3-3-wheel"],
+  "competition_sources": ["enveda-CASMI26-molecule-id-mass-spectra"],
+  "kernel_sources": [],
+  "model_sources": []
+}

@@ -1,0 +1,24 @@
+# Competition data (CC BY-NC, no redistribution) and all derived data
+data/
+subs/
+*.parquet
+*.npz
+*.npy
+*.csv
+
+# Model weights / Kaggle packaging artefacts (large; distributed via private Kaggle dataset)
+*.pt
+kaggle_pkg/artifacts/fpnet.pt
+kaggle_pkg/artifacts/ranker.txt
+kaggle_pkg/out_*/
+
+# Scraped third-party material (Kaggle notebooks, forum posts) and caches
+research/raw/
+research/eda_cache/
+
+# Environment
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+kaggle_pkg/candidate_dbs/
