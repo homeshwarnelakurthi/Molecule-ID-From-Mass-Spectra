@@ -1,0 +1,22 @@
+{
+  "id": "homeshwarrao/casmi26-holdout-eval-ens",
+  "title": "casmi26-holdout-eval-ens",
+  "code_file": "casmi26-holdout-eval-ens.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "homeshwarrao/casmi26-baseline-artifacts",
+    "homeshwarrao/casmi26-holdout",
+    "metric/rdkit-2026-3-3-wheel"
+  ],
+  "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+  ],
+  "kernel_sources": [
+    "homeshwarrao/casmi26-data-build"
+  ],
+  "model_sources": []
+}

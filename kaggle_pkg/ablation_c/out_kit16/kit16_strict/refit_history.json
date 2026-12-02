@@ -1,0 +1,114 @@
+[
+  {
+    "epoch": 1,
+    "loss": 4.319070281505585,
+    "steps": 500,
+    "seconds": 16.93725901200014,
+    "partial_epoch": false
+  },
+  {
+    "epoch": 2,
+    "loss": 3.6739487857818602,
+    "steps": 500,
+    "seconds": 16.982258508000086,
+    "partial_epoch": false
+  },
+  {
+    "epoch": 3,
+    "loss": 3.4120306358337404,
+    "steps": 500,
+    "seconds": 17.01333002999945,
+    "partial_epoch": false
+  },
+  {
+    "epoch": 4,
+    "loss": 3.2269009594917297,
+    "steps": 500,
+    "seconds": 16.947927371999867,
+    "partial_epoch": false
+  },
+  {
+    "epoch": 5,
+    "loss": 3.1007981967926024,
+    "steps": 500,
+    "seconds": 16.949531191999995,
+    "partial_epoch": false
+  },
+  {
+    "epoch": 6,
+    "loss": 2.983809796333313,
+    "steps": 500,
+    "seconds": 16.996687216000282,
+    "partial_epoch": false
+  },
+  {
+    "epoch": 7,
+    "loss": 2.898279146671295,
+    "steps": 500,
+    "seconds": 17.045556965000287,
+    "partial_epoch": false
+  },
+  {
+    "epoch": 8,
+    "loss": 2.820166392326355,
+    "steps": 500,
+    "seconds": 16.979717430000164,
+    "partial_epoch": false
+  },
+  {
+    "epoch": 9,
+    "loss": 2.760470972061157,
+    "steps": 500,
+    "seconds": 17.068157676000737,
+    "partial_epoch": false
+  },
+  {
+    "epoch": 10,
+    "loss": 2.7123350944519045,
+    "steps": 500,
+    "seconds": 17.025044471,
+    "partial_epoch": false
+  },
+  {
+    "epoch": 11,
+    "loss": 2.667703155040741,
+    "steps": 500,
+    "seconds": 16.987874450999698,
+    "partial_epoch": false
+  },
+  {
+    "epoch": 12,
+    "loss": 2.6185308113098142,
+    "steps": 500,
+    "seconds": 17.14623930900052,
+    "partial_epoch": false
+  },
+  {
+    "epoch": 13,
+    "loss": 2.57660231256485,
+    "steps": 500,
+    "seconds": 16.98561450299985,
+    "partial_epoch": false
+  },
+  {
+    "epoch": 14,
+    "loss": 2.546081779956818,
+    "steps": 500,
+    "seconds": 17.15606911299983,
+    "partial_epoch": false
+  },
+  {
+    "epoch": 15,
+    "loss": 2.509210974216461,
+    "steps": 500,
+    "seconds": 17.07984562799993,
+    "partial_epoch": false
+  },
+  {
+    "epoch": 16,
+    "loss": 2.4884979600906374,
+    "steps": 500,
+    "seconds": 17.03498213000057,
+    "partial_epoch": false
+  }
+]

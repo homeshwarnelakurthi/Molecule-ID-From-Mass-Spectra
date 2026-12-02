@@ -1,0 +1,16 @@
+[
+  {
+    "epoch": 1,
+    "loss": 4.746073522567749,
+    "steps": 50,
+    "seconds": 1.694043077999936,
+    "partial_epoch": false
+  },
+  {
+    "epoch": 2,
+    "loss": 4.180457291603088,
+    "steps": 50,
+    "seconds": 1.6761346960000765,
+    "partial_epoch": false
+  }
+]

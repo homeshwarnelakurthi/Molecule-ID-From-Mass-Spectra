@@ -1,0 +1,10 @@
+30 epochs
+== epoch 1.00 (step 2810/84300): train 0.0895 val BCE 0.0671 Tanimoto 0.264 retr@1/2000 0.020 (14.8 min)
+== epoch 2.00 (step 5620/84300): train 0.0650 val BCE 0.0622 Tanimoto 0.302 retr@1/2000 0.097 (28.4 min)
+== epoch 3.00 (step 8430/84300): train 0.0607 val BCE 0.0597 Tanimoto 0.326 retr@1/2000 0.146 (41.9 min)
+...
+== epoch 27.00 (step 75870/84300): train 0.0424 val BCE 0.0549 Tanimoto 0.409 retr@1/2000 0.317 (368.2 min)
+== epoch 28.00 (step 78680/84300): train 0.0423 val BCE 0.0549 Tanimoto 0.409 retr@1/2000 0.318 (381.8 min)
+== epoch 29.00 (step 81490/84300): train 0.0423 val BCE 0.0550 Tanimoto 0.409 retr@1/2000 0.318 (395.4 min)
+== epoch 30.00 (step 84300/84300): train 0.0422 val BCE 0.0550 Tanimoto 0.409 retr@1/2000 0.319 (409.0 min)
+['best val Tanimoto 0.4091707468032837']

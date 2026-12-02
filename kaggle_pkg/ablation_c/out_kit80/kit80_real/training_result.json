@@ -1,0 +1,13 @@
+{
+ "best_epoch": 57,
+ "best_diagnostic_mrr25": 0.6817322386353419,
+ "completed_epochs": 61,
+ "time_budget_exhausted": false,
+ "refit": {
+  "best_epoch": 0,
+  "best_diagnostic_mrr25": null,
+  "completed_epochs": 57,
+  "time_budget_exhausted": false
+ },
+ "final_model_training": "full data, including former validation identities; DO NOT evaluate this model on that holdout"
+}

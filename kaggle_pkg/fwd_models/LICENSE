@@ -1,0 +1,28 @@
+MIT License
+
+Copyright (c) 2026 team homi (Kaggle: homeshwarrao), CASMI 2026
+
+Applies to the files written by team homi in this package: fwd_predict.py, shim/ (dgl, torch_scatter and
+pygmtools stand-ins; NOT the DGL / PyG / pygmtools libraries), scripts/, build_manifest.py, README.md.
+The vendored ms-pred source in src/ms_pred is Copyright (c) 2023 Samuel Goldman et al., MIT (src/ms_pred/LICENSE).
+The checkpoints in ckpt/ are the official MassSpecGym-trained ms-pred weights (provenance in MANIFEST.json).
+Wheels in wheels/ keep their own upstream licences (RDKit BSD-3, Lightning Apache-2.0, torchmetrics Apache-2.0,
+einops MIT, ...).
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

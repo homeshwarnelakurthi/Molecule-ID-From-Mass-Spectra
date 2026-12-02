@@ -3,6 +3,10 @@
 Every learned artefact is trained by code in this folder on `train.parquet` (+ public CC0 candidate DBs), so the
 reproducibility rule is satisfied. No NIST-derived data, no third-party weights.
 
+> Compliance note (2026-11-09): the external candidate tables are copies of Kaggle datasets without published
+> generation code. Rebuild them with `scripts/data/build_candidate_dbs.py` (see `research/compliance_audit.md`
+> and `scripts/reproduce_all.md`) before a prize-eligible final selection.
+
 ## Stages
 | step | script | output (data/work/<tag>/) | time (local CPU) |
 |---|---|---|---|

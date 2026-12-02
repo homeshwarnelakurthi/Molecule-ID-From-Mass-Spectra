@@ -1,0 +1,16 @@
+{
+ "id": "homeshwarrao/casmi26-vt-prior",
+ "title": "casmi26-vt-prior",
+ "code_file": "casmi26-vt-prior.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": false,
+ "enable_internet": false,
+ "dataset_sources": [],
+ "competition_sources": [],
+ "kernel_sources": [
+  "homeshwarrao/casmi26-vt-own"
+ ],
+ "model_sources": []
+}

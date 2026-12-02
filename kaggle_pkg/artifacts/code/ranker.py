@@ -20,7 +20,10 @@ FEATURES = ['lib_max', 'lib_mean', 'lib_n', 'abs_ppm', 'mass_ppm', 'in_train', '
             'lib_max_rank', 'lib_gap', 'fp_gap', 'mol_lib_best']
 PARAMS = dict(objective='lambdarank', metric='map', eval_at=[1, 5, 25], learning_rate=0.05, num_leaves=31,
               min_data_in_leaf=20, feature_fraction=0.8, bagging_fraction=0.8, bagging_freq=1, lambdarank_truncation_level=25,
-              verbose=-1)
+              verbose=-1,
+              # explicit seeds = LightGBM's own defaults (identical model to before; pinned so a library default change
+              # cannot silently alter the ranker). num_threads/row-vs-col-wise auto choice can still cause tiny diffs.
+              bagging_seed=3, feature_fraction_seed=2, data_random_seed=1)
 
 
 def add_derived(F):

@@ -1,0 +1,28 @@
+# Engine-2 holdout comparison (Kaggle CPU). Code: scripts/engine2/eval_holdout.py (+ e2_engine.py; orig = public casmi_engine.py).
+MODE, LIMIT = 'orig', 0
+import glob, os, subprocess, sys
+def find(p):
+    h = sorted(glob.glob(f'/kaggle/input/**/{p}', recursive=True), key=len)
+    if not h: raise FileNotFoundError(p)
+    return h[0]
+try:
+    import rdkit  # noqa
+except ImportError:
+    tag = f'cp{sys.version_info.major}{sys.version_info.minor}'
+    subprocess.run([sys.executable, '-m', 'pip', 'install', '--no-deps', '--no-index', find(f'rdkit-2026.3.3-{tag}-*.whl')], check=True)
+comp = os.path.dirname(next(p for p in sorted(glob.glob('/kaggle/input/**/train.parquet', recursive=True), key=len) if 'mass-spectra' in p.lower()))
+hold = os.path.dirname(find('casmi26-holdout/solution_meta.csv'))
+cmd = [sys.executable, os.path.join(E2CODE, 'eval_holdout.py'), '--mode', MODE, '--holdout', hold, '--train', f'{comp}/train.parquet',
+       '--sample', f'{comp}/sample_submission.csv', '--limit', str(LIMIT), '--out', '/kaggle/working/eval']
+if MODE == 'ours':
+    rows, seen = [], set()
+    for p in sorted(glob.glob('/kaggle/input/**/rows/rows_*.npz', recursive=True), key=len):
+        if os.path.basename(p) not in seen: seen.add(os.path.basename(p)); rows.append(p)
+    cmd += ['--pool', os.path.dirname(find('e2pool/pool.parquet')), '--rows', *rows,
+            '--fp', find('fpnet2.pt'), find('fpnet2_s1.pt'), find('fpnet2_s2.pt'), '--code', os.path.dirname(find('code/fp_model2.py'))]
+else:
+    fps = sorted(p for p in glob.glob('/kaggle/input/**/fp_*.pt', recursive=True) if 'casmi26-fp-models-v2' in p)
+    cmd += ['--fp', *fps, '--orig-pv-rows', find('rank_train.npz'), '--orig-ours-rows', find('sim_rank_rows_nofp.npz')]
+print(' '.join(cmd), flush=True)
+r = subprocess.run(cmd, env={**os.environ, 'PYTHONHASHSEED': '0'}, cwd=E2CODE)
+print('exit', r.returncode)

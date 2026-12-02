@@ -46,15 +46,23 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--tag', required=True)
     ap.add_argument('--workers', type=int, default=8)
+    ap.add_argument('--sources', choices=['legacy', 'rebuilt'], default='legacy',
+                    help="'rebuilt' = complete COCONUT/LOTUS from build_candidate_dbs.py (reproducible, keeps train structures)")
     a = ap.parse_args()
     out = WORK / a.tag
     t0 = time.time()
     tr = pd.read_parquet(out / 'structs.parquet')[['ik14', 'smiles', 'M_formula', 'struct_id']]
     tr = tr.rename(columns={'M_formula': 'mass'}).assign(src='train')
-    co = pd.read_parquet(DATA / 'external/coconut/coconut_pure_shard_01.parquet')
-    co = co.drop(columns=['ik14'], errors='ignore').rename(columns={'inchikey14': 'ik14', 'exact_mass': 'mass'})[['ik14', 'smiles', 'mass']].assign(src='coconut')
-    lo = pd.read_parquet(DATA / 'external/lotus/candidates_lotus.parquet')
-    lo = lo.rename(columns={'inchikey14': 'ik14', 'monoisotopic_mass': 'mass'})[['ik14', 'smiles', 'mass']].assign(src='lotus')
+    if a.sources == 'rebuilt':
+        # complete tables rebuilt by scripts/data/build_candidate_dbs.py from official COCONUT / LOTUS releases
+        co = pd.read_parquet(DATA / 'external_rebuilt/coconut/coconut.parquet', columns=['ik14', 'smiles', 'mass'])
+        lo = pd.read_parquet(DATA / 'external_rebuilt/lotus/lotus.parquet', columns=['ik14', 'smiles', 'mass'])
+        co, lo = co.assign(src='coconut'), lo.assign(src='lotus')
+    else:  # 'legacy': third-party Kaggle copies (rishavae 'pure' COCONUT, qwertykeypadapple LOTUS)
+        co = pd.read_parquet(DATA / 'external/coconut/coconut_pure_shard_01.parquet')
+        co = co.drop(columns=['ik14'], errors='ignore').rename(columns={'inchikey14': 'ik14', 'exact_mass': 'mass'})[['ik14', 'smiles', 'mass']].assign(src='coconut')
+        lo = pd.read_parquet(DATA / 'external/lotus/candidates_lotus.parquet')
+        lo = lo.rename(columns={'inchikey14': 'ik14', 'monoisotopic_mass': 'mass'})[['ik14', 'smiles', 'mass']].assign(src='lotus')
     allc = pd.concat([tr, co, lo], ignore_index=True)
     allc = allc[allc.ik14.notna() & allc.mass.between(100, 1600)]
     flags = pd.crosstab(allc.ik14, allc.src).clip(upper=1).astype(bool)

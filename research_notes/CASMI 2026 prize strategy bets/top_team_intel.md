@@ -1,0 +1,91 @@
+# Top-team intel: Enveda CASMI 2026 (what the leaders likely do beyond the public stack)
+
+Scope note: Kaggle pages are JS-rendered, so I read them through the in-app browser (get_page_text). I read about 14 discussion threads and the leaderboard page. The Code tab list did not render, so I did NOT read the named notebooks ("Lessons from ~30 submissions", "All you need is a good ranker", "[0.339 Top 1 Solution]...", DreaMS demo, v4g assets). I also did not find the validation notebooks or datasets, any top-4 profile or writeup, or any X/Discord material. Those are listed under Gaps. The literature part is thin (one search). Everything below is cited or marked as a hypothesis.
+
+Base URL for threads: https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/<id>
+
+## 1. What do top-leaderboard teams do beyond the public stack (and what are the public claims)?
+
+### Takeaway
+No top-4 team has published anything I could find. The only evidence on how the top works is indirect: forum posts from mid-table teams who describe the public lineage and which steps moved the public LB. The lineage is one family (ICEBERG/GLACIER forward models, PubChem promotion gates, popularity prior), and the gaps between ranks 1 and 50 are tiny (0.549 vs 0.496).
+
+### Cited Findings
+- Leaderboard (live, 2026-11-16): 1 Shehab Alshehabi 0.549, 2 democat 0.540, 3 Oleksandr Parfionov 0.536, 4 Savko 0.528, 5 goonew 0.522, 6 Terry Luo 0.518, 7 Jaret Arnold 0.512, rank 50 is about 0.496, and rank 20 is 0.503. The public LB uses about 31% of the test; the final ranking uses the other 69%, so standings "may be different". The top 50 spans only 0.053. — [Leaderboard](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/leaderboard)
+- Public LB is tiny and noisy: about 125 molecules, and one molecule moved to rank 1 is worth about +0.0076 MRR; "gold" at about 0.471 was one molecule away at that time. — [Aryan Awasthi, 752356](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/752356); noise threads: [753525](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/753525), [753511](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/753511) (titles only read)
+- Lineage claim, quoting a table by dariushafshar of 481 public versions: "the leaders are one lineage". The repeatable +0.008 steps all came from giving ICEBERG/GLACIER simulators evidence on more molecules (N1A proxies, the "N1 challenger"). PubChem promotion thresholds gave +0.006 once. About 20 other tweaks (gate thresholds, a sixth slot, LOTUS and popularity weights) were flat. Depth 6 to 7 on engine-2 rankers lost 0.008 on the 0.464 base. — [752356](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/752356)
+- Generated candidates hurt when they re-score originals. Engine-1 ranker uses list-relative features (ranks, z-scores, gap to best, softmax), so inserting generated candidates reshuffled the top 5 in about half of molecules. Ungated gen20 lost 0.010 on the LB. "Genfix" (keep original ranking frozen, insert only new structures below a penalty delta = 2) pushed the correct answer off rank 1 in 0/270 vs 18/270 (6.7%) on a thin class-1 bench; the combination with a PubChem gate gave only +0.001 on LB. — [752356](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/752356)
+- Same author lists the levers still open: (1) ICEBERG/GLACIER forward-model coverage for molecules without scores, (2) retraining the engine-1 ranker with source flags ("the real class-3 lever", 10-40 CPU hours per setting), (3) a neural re-rank inside the top 25. — [752356](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/752356)
+- Class 3 (structure in no database) generation is mostly flat or negative: 65 hand-written biotransformation rules on the 15 nearest library analogs generated the truth in 46% of cases with no similarity cap, 32% at max Tanimoto to truth <= 0.70, 16.5% at <= 0.55, but class-3 MRR was only 0.080 / 0.056 / 0.030 at penalty 20, and the same penalty cost 0.004-0.011 MRR on in-pool molecules; expected net gain +0.004 to +0.010 if 20% were class 3. Panel: 248 NPs from the public NP panel. — [blaise yonga, 753400](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/753400)
+- Others report class-3 local gains do not transfer to LB; one team got consistent but tiny class-3 lever gains of +0.003-0.004 for weeks and thinks another lever worth +0.007-0.010 exists; another logged a class-3 score of 0.0043. — [Bull, 751300](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/751300), [Ace, 753363](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/753363)
+- Speculation (labelled as such by the author) that class 3 is concentrated in the private 69% (public/private 31:69 not round); a reply cites Bengali.AI where only 13 of the public top 50 stayed in the private top 50 and suggests reweighting per-class MRR toward class 3 when choosing between rankers. — [k256.dev, 755039](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/755039)
+- Shehab Alshehabi (rank 1) replied in a thread on the maximum achievable score; a poster claimed an analytical per-class estimate of about 0.76 with a "realistic maximum" near 0.55 and another guessed 0.55-0.65 depending on class 3 share. Not evidence of method. — [746302](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/746302)
+- Some forum authors say the visible test file is a dummy/training rows, and the offline score on it (0.99) is meaningless vs about 0.41 on LB. — [Marco Pereira, 752846](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/752846) (thread low-quality, negative votes; treat with caution)
+
+### Inferences (hypotheses, not confirmed)
+- H1: The top-4 gap over the 0.50 plateau (about 0.03-0.05, roughly 4-6 public molecules at 0.0076 each) may be mostly forward-model coverage plus small gate tuning on the same lineage, not a new modelling paradigm. The data above cannot rule out hidden methods.
+- H2: Given the very small public set (about 125 molecules), part of the top-10 spread is noise; a 0.549 on public could shrink on the private 69%.
+- H3: Teams that attached the same assets get near-identical scores (103 of 112 notebooks >= 0.460 per your brief), so the top teams likely differ by extra forward-model scoring coverage or ranker retraining with source flags (the lever named in 752356). Unverified.
+
+### Gaps
+- No top-4 writeup, notebook or profile content was read. Profile page fetch returned only the title; Code tab did not render.
+- Notebook contents (Lessons from ~30 submissions, All you need is a good ranker, 0.339 solution, trick: SMILES to MS/MS, DreaMS demo, v4g assets) not read.
+- Discord and X/Twitter not searched.
+
+## 2. Literature, scalable pretraining resources and licensing
+
+### Takeaway
+Sparse. The host allows noncommercial-licensed open data, bans NIST, and says officially released DreaMS checkpoints are fine. A large open spectra resource exists (Cappelletti harmonized GNPS + MassSpecGym, CC BY 4.0), but I did not find evidence that large-scale contrastive spectrum-structure pretraining beats the current lineage on this task. Literature reading was minimal.
+
+### Cited Findings
+- External data rule: noncommercial open licences such as CC-BY-NC are now allowed; data that is not open, not freely available or is proprietary is not; NIST is explicitly not permitted, including derivatives like model weights. Host reserves the right to audit and remove violators. — [David Healey, 750330](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/750330)
+- Host: officially released DreaMS checkpoints are fine to use; a final submission must be reproducible end-to-end from the competition data and openly documented resources. — [754610](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/754610). Open follow-up in that thread: whether ssl_model.ckpt (Zenodo 10997887, CC BY 4.0) counts as an "officially released checkpoint"; unanswered when I read it.
+- Reproducibility threads (shared datasets/ranker tables without generation code; fp_bits.npy bit-index lists; "Other (non-commercial)" licensed code and weights) are open and active (24 comments on one); host answered some "yes/no" items 12 days ago. I read only the headlines: [748065](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/748065), [756893](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/756893), [745072](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/745072)
+- Open external data declared by a participant: harmonized GNPS + MassSpecGym spectra, Zenodo 20042904 (v3), Cappelletti, CC BY 4.0, 443,905 spectra / 45,007 unique canonical SMILES; they used a 184,633-spectrum subset covering 38,288 structures; COCONUT (candidates); Dmitrii Gluzdov's PubChem popularity prior with build scripts. — [Stefan Dinu, 754574](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/754574)
+- "Massive Pre-training Dataset" thread is a candidate-structure database (about 18M structures: COCONUT 2.0 about 460k NPs + PubChem 100-1200 Da, 8-75 heavy atoms, deduplicated on InChIKey14), not a spectra corpus; no spectra pretraining resource there. — [Rishav Yadav, 753724](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/753724)
+- Candidate expansion evidence: a 97M-structure pool expansion gave +0.1129 locally but only +0.003 on LB; a fingerprint ranker gave +0.0093 local and +0.019 LB; a larger ranker with higher fusion weight gave +0.0111 local and -0.011 LB. — [Pathik Patel, 752735](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/752735)
+- Class 1 is cross-instrument: no public library contains timsTOF spectra of natural products, median entropy similarity about 0.90 vs about 0.99 between public libraries. — [Yohann Roux, 756504](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/756504)
+- Literature snippets (weak, secondary/aggregator): MassSpecGym retrieval leaderboard on SOTAVerified lists JESTR_NR 15.62, JESTR 15.13, MIST 14.64 hit rate @1, all unverified; one source gives MIST 9.57, conflicting. JESTR described as SOTA with top-1 below 20%. SpecBridge fine-tunes DreaMS embeddings and reports roughly 20-25% relative top-1 gains, no absolute numbers. — [SOTAVerified](https://sotaverified.org/tasks/molecule-retrieval-from-msms-spectrum), [GLMR arXiv 2511.06259](https://arxiv.org/html/2511.06259v1), [SpecBridge arXiv 2601.17204](https://arxiv.org/pdf/2601.17204)
+
+### Inferences
+- H4: Scaling a contrastive spectrum-structure model on open GNPS/MassSpecGym spectra (Cappelletti set, about 0.44M spectra) is allowed and cheap in provenance terms (CC BY 4.0), but MassSpecGym-style top-1 below 20% in the literature, plus the 97M-pool lesson (big local gain, +0.003 LB), suggest it is a weak lever relative to forward-model coverage. Speculation.
+- H5: Rule compliance is a live risk for the lineage: many public assets lack generation code. A from-scratch, fully rebuildable pipeline is explicitly what eligibility requires, which may remove some top public-lineage entrants from prizes (organizer enforcement uncertain).
+
+### Gaps
+- No primary-source numbers on MIST, DreaMS, JESTR, ICEBERG-reranking, MS2Mol or CSU-MS2 on natural products and no training-set-size scaling data; no verification of Enveda-180 Zenodo provenance or licence.
+- No cited number for how much ICEBERG/GLACIER coverage by class matters (the author of 752356 asked this as an open question).
+
+## 3. Validation that transfers to the hidden timsTOF NP test
+
+### Takeaway
+Participants agree that naive random holdouts are optimistic and mismatched. The recommended panel: simulate classes 1 and 2 by hiding reference spectra; make class 1 cross-instrument by hiding whole instrument families; use the enveda-np-examples timsTOF NP subset as the closest to the test; build class 3 by removing the molecule AND its near neighbours. Even so, class-3 and pool-expansion gains still failed to transfer.
+
+### Cited Findings
+- Validation recipe: classes 1 and 2 simulated by hiding reference spectra by scorer key across all libraries; closest subset to the test is enveda-np-examples (timsTOF natural products); simulating class 1 by hiding the whole instrument family and dropping groups with no visible answer spectrum "fixes most of it"; a ranker trained on naively simulated class 1 learns to distrust genuine cross-instrument matches. A LightGBM lambdarank beats a hand-tuned formula, mainly on class 2. — [Yohann Roux, 756504](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/756504)
+- Class-3 validation should remove each validation molecule and its neighbours above a Tanimoto threshold; removing only the molecule leaves neighbours (COCONUT median nearest-neighbour Tanimoto about 0.81), which is too easy and may explain why local class-3 gains do not show on the LB. — [756504](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/756504)
+- "Honest recall" split: the target stays in its mass window only if an external database genuinely has it; always check a blind control has nonzero candidate coverage. Failure ledger on n=500: in no database 21.6%, in window but outside top 25 14.8%, ranked 2-25 39.4%, already rank 1 23.8%; MRR 0.3448 overall, 0.4420 conditional on in-window. A channel that scores well alone can vanish in fusion (+0.0017, t=0.36). Local-vs-LB: three changes, three mismatches. — [Pathik Patel, 752735](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/752735)
+- A "thin class-1" bench (class-1 answers keep only 1-5 library spectra) detects the generated-insertion rank-1 displacement that cost 0.010 on the LB; authors use it as a safety check, not a forecast. None of their benches is calibrated to LB. — [752356](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/752356)
+- Weight per-class MRR on held-out molecules differently (more weight on class 3) when choosing between rankers; public LB is about 125 molecules. — [755039](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/755039)
+
+### Inferences
+- H6: A random train.parquet holdout with mixed instruments (our setup) most likely overstates stage-2 gains, because it mixes same-instrument matches (similarity about 0.99) with the cross-instrument timsTOF reality (about 0.90). Our +0.05 stage-2 gain on that holdout may not survive. Supported by the Roux and Patel posts, not tested on our code.
+- H7: The mismatch your brief describes (learned reranker moving rank 1 costing 0.02-0.4) is consistent with the "leader-safe" practice and with the finding that a larger ranker with a higher fusion weight lost 0.011 despite +0.011 locally.
+
+### Gaps
+- Did not find or read the named validation notebooks/datasets (casmi26-validation-that-behaves-like-the-test, popularity prior trap, natural-product panel benchmark) or any statement of which local panel correlated with the LB.
+
+## 4. Which of our components are likely harmful vs valuable (source-based)
+
+### Takeaway
+Evidence favours keeping rank 1 stable and spending effort on forward-model coverage and cross-instrument-aware validation; evidence disfavours generated insertions and large learned weights at rank 1.
+
+### Cited Findings
+- Likely harmful: generated insertions that re-score originals (-0.010 LB ungated gen20; 6.7% of thin class-1 molecules lose rank 1) — [752356](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/752356); biotransformation generation costs 0.004-0.011 in-pool for +0.004-0.010 expected class-3 gain — [753400](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/753400); bigger ranker with higher fusion weight -0.011 LB — [752735](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/752735); unfiltered PubChem expansion judged "risky" — [756504](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/756504).
+- Likely valuable: library/identity search plus mass-shifted analog propagation as the first stage; a fingerprint ranker (+0.019 LB in one case); ICEBERG/GLACIER forward-model evidence on more molecules (+0.008 per coverage step); PubChem promotion gate (+0.006 once); lambdarank over a hand-tuned formula (mainly class 2). — [752356](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/752356), [752735](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/752735), [756504](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/756504)
+- Not enough information on popularity features and fragment features specifically (a PubChem popularity prior dataset by Dmitrii Gluzdov exists with build scripts, 754574; its effect was "flat" for weights per 752356).
+
+### Inferences (hypotheses)
+- H8: Our stage-2 reranker is the highest-risk component for rank-1 displacement; test a leader-safe blend and a thin-class-1 / instrument-held-out bench before shipping.
+- H9: Retraining the engine-1 ranker with source flags and widening ICEBERG/GLACIER coverage are the two levers named as the largest remaining; a 4-week from-scratch rebuild reaching 0.50+ is plausible only if forward-model coverage is replicated, which I cannot confirm from these sources.
+
+### Gaps
+- Whether 0.50-0.55 is reachable from scratch by 2026-12-14: no direct evidence; the lineage itself rests on assets whose reproducibility is being questioned, and I did not confirm what the top-4 add.

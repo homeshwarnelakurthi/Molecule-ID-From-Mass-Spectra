@@ -5,10 +5,21 @@
   "language": "python",
   "kernel_type": "script",
   "is_private": true,
-  "enable_gpu": false,
+  "enable_gpu": true,
   "enable_internet": false,
-  "dataset_sources": ["homeshwarrao/casmi26-baseline-artifacts", "homeshwarrao/casmi26-candidate-dbs", "metric/rdkit-2026-3-3-wheel"],
-  "competition_sources": ["enveda-CASMI26-molecule-id-mass-spectra"],
-  "kernel_sources": [],
-  "model_sources": []
+  "dataset_sources": [
+    "homeshwarrao/casmi26-baseline-artifacts",
+    "metric/rdkit-2026-3-3-wheel",
+    "homeshwarrao/casmi26-fwd-models"
+  ],
+  "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+  ],
+  "kernel_sources": [
+    "homeshwarrao/casmi26-data-build",
+    "homeshwarrao/casmi26-ext-library",
+    "homeshwarrao/casmi26-pubchem-pop"
+  ],
+  "model_sources": [],
+  "machine_shape": "NvidiaTeslaT4"
 }

@@ -1,0 +1,24 @@
+{
+ "id": "homeshwarrao/casmi26-engine2-eval-ours",
+ "title": "casmi26-engine2-eval-ours",
+ "code_file": "casmi26-engine2-eval-ours.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": false,
+ "enable_internet": false,
+ "dataset_sources": [
+  "metric/rdkit-2026-3-3-wheel",
+  "homeshwarrao/casmi26-holdout",
+  "homeshwarrao/casmi26-baseline-artifacts"
+ ],
+ "competition_sources": [
+  "enveda-CASMI26-molecule-id-mass-spectra"
+ ],
+ "kernel_sources": [
+  "homeshwarrao/casmi26-engine2-pool",
+  "homeshwarrao/casmi26-engine2-rows-e2v1-s0",
+  "homeshwarrao/casmi26-engine2-rows-e2v1-s1"
+ ],
+ "model_sources": []
+}

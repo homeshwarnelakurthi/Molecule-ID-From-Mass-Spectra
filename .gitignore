@@ -1,5 +1,5 @@
-# Competition data (CC BY-NC, no redistribution) and all derived data
-data/
+# Competition data (CC BY-NC, no redistribution) and all derived data. Root-anchored so scripts/data/ (code) is NOT ignored
+/data/
 subs/
 *.parquet
 *.npz
@@ -22,3 +22,51 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 kaggle_pkg/candidate_dbs/
+
+# Added by compliance audit (2026-11-09): keep every data/weight/credential format out of the repo
+/data/raw/
+/data/external_rebuilt/
+*.pkl
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.joblib
+*.h5
+*.whl
+*.gz
+*.zip
+*.part
+*.log
+kaggle.json
+.kaggle/
+.env
+
+# Third-party material that must not be redistributed from this repository
+research/public_nb/
+kaggle_pkg/exp356_fork/
+kaggle_pkg/ablation_c/kit_src/
+kaggle_pkg/ablation_c/upload/
+kaggle_pkg/ablation_c/v80_src/
+kaggle_pkg/fwd_models/src/
+kaggle_pkg/fwd_models/ckpt/
+kaggle_pkg/fwd_models/wheels/
+*.fwd
+
+# Trained model files and lists derived from licensed data (distributed via private Kaggle datasets)
+kaggle_pkg/artifacts/*.txt
+kaggle_pkg/artifacts/*.txt.json
+kaggle_pkg/fwd_models/msg_ik14.txt
+kaggle_pkg/holdout/*.txt
+
+# Plain-text extractions of notebooks (regenerable from the .ipynb files)
+kaggle_pkg/exp356_*/*.txt
+kaggle_pkg/exp356_*/run.log
+
+# Local coordination and scratch notes
+COLLAB.md
+scratch_sim/
+logs/
+
+# Presentation-asset prompt notes (not part of the technical record)
+research/visual/

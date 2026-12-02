@@ -1,0 +1,14 @@
+{
+ "id": "homeshwarrao/casmi26-engine2-pool",
+ "title": "casmi26-engine2-pool",
+ "code_file": "casmi26-engine2-pool.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": false,
+ "enable_internet": true,
+ "dataset_sources": ["metric/rdkit-2026-3-3-wheel"],
+ "competition_sources": ["enveda-CASMI26-molecule-id-mass-spectra"],
+ "kernel_sources": ["homeshwarrao/casmi26-data-build"],
+ "model_sources": []
+}

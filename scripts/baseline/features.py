@@ -66,8 +66,11 @@ def prepare_queries(q):
             prec -= ELECTRON
             mz = mz - ELECTRON
         sm, si = preprocess(mz, r.ms2_normalized_intensities, prec)
-        rows.append((r.molecule_id, r.spectrum_id, r.ionization_mode, r.adduct, (prec * abs(z) - d) / n, sm, si))
-    return pd.DataFrame(rows, columns=['molecule_id', 'spectrum_id', 'mode', 'adduct', 'M', 'mz', 'it'])
+        ce = r.collision_energy_ev
+        ce = float(np.mean(ce)) if ce is not None and len(ce) else np.nan
+        rows.append((r.molecule_id, r.spectrum_id, r.ionization_mode, r.adduct, (prec * abs(z) - d) / n, sm, si,
+                     prec, ce))
+    return pd.DataFrame(rows, columns=['molecule_id', 'spectrum_id', 'mode', 'adduct', 'M', 'mz', 'it', 'prec', 'ce'])
 
 
 HOLDOUT_FIX = True

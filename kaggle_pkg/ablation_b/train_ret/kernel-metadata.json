@@ -1,0 +1,15 @@
+{
+  "id": "homeshwarrao/casmi26-train-fpnet-ret",
+  "title": "casmi26-train-fpnet-ret",
+  "code_file": "train-fpnet-ret.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": ["homeshwarrao/casmi26-baseline-artifacts", "homeshwarrao/casmi26-holdout", "homeshwarrao/casmi26-ablation-b-code", "metric/rdkit-2026-3-3-wheel"],
+  "competition_sources": ["enveda-CASMI26-molecule-id-mass-spectra"],
+  "kernel_sources": ["homeshwarrao/casmi26-data-build"],
+  "model_sources": []
+}

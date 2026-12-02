@@ -1,0 +1,14 @@
+{
+  "id": "homeshwarrao/casmi26-ablation-c-eval",
+  "title": "casmi26-ablation-c-eval",
+  "code_file": "ablation-c-eval.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": false,
+  "dataset_sources": ["homeshwarrao/casmi26-ablation-c-input"],
+  "competition_sources": [],
+  "kernel_sources": ["homeshwarrao/casmi26-ablation-c-kit16", "homeshwarrao/casmi26-ablation-c-kit80"],
+  "model_sources": []
+}

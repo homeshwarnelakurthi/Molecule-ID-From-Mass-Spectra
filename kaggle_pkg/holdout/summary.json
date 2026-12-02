@@ -1,0 +1,52 @@
+{
+  "seed": 2026,
+  "tc": 0.7,
+  "n_draws": 1,
+  "n_structures": 1750,
+  "n_molecules": 1750,
+  "n_spectra": 5610,
+  "structures_by_class_source": {
+    "1/np_ex": 71,
+    "1/public": 300,
+    "2/e180": 600,
+    "2/np_ex": 96,
+    "2/public": 150,
+    "3/e180": 150,
+    "3/np_ex": 83,
+    "3/public": 300
+  },
+  "molecules_by_class": {
+    "1": 371,
+    "2": 846,
+    "3": 533
+  },
+  "spectra_per_molecule": {
+    "mean": 3.2057142857142855,
+    "median": 3.0,
+    "max": 16
+  },
+  "adducts": {
+    "[M+H]+": 3448,
+    "[M-H]-": 1080,
+    "[M+Na]+": 449,
+    "[M+NH4]+": 259,
+    "[M+CH2O2-H]-": 211,
+    "[M-H2O+H]+": 78,
+    "[M+K]+": 45,
+    "[M-2H2O+H]+": 21,
+    "[M+Cl]-": 15,
+    "[M-H2O-H]-": 4
+  },
+  "msg_clean_proxy_structures": 750,
+  "class3_neighbours": 9467,
+  "train_rows_excluded": 153495,
+  "structures_fully_excluded": 10709,
+  "split_counts": {
+    "dev": 1223,
+    "lockbox": 527
+  },
+  "usage_counts": {
+    "Private": 1199,
+    "Public": 551
+  }
+}

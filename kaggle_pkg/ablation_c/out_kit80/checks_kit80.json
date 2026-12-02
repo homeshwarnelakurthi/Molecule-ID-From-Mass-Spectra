@@ -1,0 +1,161 @@
+{
+ "tag": "kit80",
+ "epochs": 80,
+ "variants": [
+  "strict",
+  "real"
+ ],
+ "smoke": 0,
+ "rdkit": "2026.03.3",
+ "kit_sha256_verified": true,
+ "kit_config": {
+  "seed": 20261023,
+  "fp_bits": 2048,
+  "max_peaks": 96,
+  "min_peaks": 3,
+  "width": 192,
+  "heads": 6,
+  "layers": 3,
+  "embedding": 192,
+  "dropout": 0.1,
+  "temperature": 0.1,
+  "aux_weight": 0.5,
+  "fp_score_weight": 2.0,
+  "batch_size": 96,
+  "hard_negatives": 16,
+  "negative_pool": 128,
+  "epochs": 16,
+  "steps_per_epoch": 500,
+  "patience": 4,
+  "lr": 0.0002,
+  "weight_decay": 0.01,
+  "val_fraction": 0.1,
+  "val_candidates": 256,
+  "max_validation_molecules": 1000,
+  "holdout_hours": 3.0,
+  "refit_hours": 3.0,
+  "refit_full": true,
+  "require_gpu": true,
+  "output": "/kaggle/working/casmi_spectrum_model_v1",
+  "work": "/kaggle/working/casmi_training_cache_v1",
+  "train_path": "/kaggle/input/competitions/enveda-CASMI26-molecule-id-mass-spectra/train.parquet",
+  "external_paths": []
+ },
+ "train_exclude_rows": 153495,
+ "exclude_ik14_full": 10709,
+ "holdout_kitkey_equals_ik14": 0.9582857142857143,
+ "holdout_kitkey_failed": 0,
+ "class1_ik14_in_exclude_ik14_full": 0,
+ "variant_strict": {
+  "rows_dropped_pre": 178911,
+  "smiles_blocked_by_kit_key": 46,
+  "prepared_spectra": 2264489,
+  "prepared_identities": 262818,
+  "kit_validation_identities": 26281,
+  "rejected": {
+   "invalid_structure": 1618,
+   "duplicate_model_input": 9326,
+   "too_few_peaks": 85264
+  },
+  "external_paths": [],
+  "overlap_train_holdout_ik14_all": 0,
+  "overlap_kitval_holdout_ik14_all": 0,
+  "overlap_train_holdout_ik14_class23": 0,
+  "overlap_kitval_holdout_ik14_class23": 0,
+  "overlap_train_holdout_ik14_class1": 0,
+  "overlap_kitval_holdout_ik14_class1": 0,
+  "overlap_train_holdout_kitkey_class23": 0,
+  "overlap_kitval_holdout_kitkey_class23": 0,
+  "overlap_train_holdout_kitkey_class1": 0,
+  "overlap_kitval_holdout_kitkey_class1": 0,
+  "overlap_train_exclude_ik14_full": 0,
+  "overlap_kitval_exclude_ik14_full": 0,
+  "overlap_target_total": 0,
+  "train_result": {
+   "best_epoch": 72,
+   "best_diagnostic_mrr25": 0.7015635029276895,
+   "completed_epochs": 76,
+   "time_budget_exhausted": false,
+   "refit": {
+    "best_epoch": 0,
+    "best_diagnostic_mrr25": null,
+    "completed_epochs": 72,
+    "time_budget_exhausted": false
+   },
+   "final_model_training": "full data, including former validation identities; DO NOT evaluate this model on that holdout"
+  },
+  "seconds": 3965.0922622680664
+ },
+ "variant_real": {
+  "rows_dropped_pre": 153849,
+  "smiles_blocked_by_kit_key": 27,
+  "prepared_spectra": 2287820,
+  "prepared_identities": 263188,
+  "kit_validation_identities": 26318,
+  "rejected": {
+   "invalid_structure": 956,
+   "duplicate_model_input": 9610,
+   "too_few_peaks": 87373
+  },
+  "external_paths": [],
+  "overlap_train_holdout_ik14_all": 301,
+  "overlap_kitval_holdout_ik14_all": 37,
+  "overlap_train_holdout_ik14_class23": 0,
+  "overlap_kitval_holdout_ik14_class23": 0,
+  "overlap_train_holdout_ik14_class1": 301,
+  "overlap_kitval_holdout_ik14_class1": 37,
+  "overlap_train_holdout_kitkey_class23": 0,
+  "overlap_kitval_holdout_kitkey_class23": 0,
+  "overlap_train_holdout_kitkey_class1": 332,
+  "overlap_kitval_holdout_kitkey_class1": 38,
+  "overlap_train_exclude_ik14_full": 1,
+  "overlap_kitval_exclude_ik14_full": 0,
+  "overlap_target_total": 0,
+  "train_result": {
+   "best_epoch": 57,
+   "best_diagnostic_mrr25": 0.6817322386353419,
+   "completed_epochs": 61,
+   "time_budget_exhausted": false,
+   "refit": {
+    "best_epoch": 0,
+    "best_diagnostic_mrr25": null,
+    "completed_epochs": 57,
+    "time_budget_exhausted": false
+   },
+   "final_model_training": "full data, including former validation identities; DO NOT evaluate this model on that holdout"
+  },
+  "seconds": 3345.5891666412354
+ },
+ "spectra_scored": 5610,
+ "spectra_skipped": 0,
+ "cand_fp_failed_rows": 0,
+ "cand_kitkey_equals_ik14": 0.9592284580440734,
+ "parity_maxabs_kit80_strict_final": [
+  1.9073486328125e-06,
+  1.430511474609375e-06,
+  1.430511474609375e-06
+ ],
+ "parity_maxabs_kit80_strict_best": [
+  1.9073486328125e-06,
+  1.430511474609375e-06,
+  1.430511474609375e-06
+ ],
+ "parity_maxabs_kit80_real_final": [
+  1.430511474609375e-06,
+  1.430511474609375e-06,
+  1.6689300537109375e-06
+ ],
+ "parity_maxabs_kit80_real_best": [
+  1.430511474609375e-06,
+  1.430511474609375e-06,
+  1.9073486328125e-06
+ ],
+ "quick_wmrr_top300": {
+  "model_score": 0.3331956326379779,
+  "kit80_strict_final": 0.12917821222548984,
+  "kit80_strict_best": 0.12785342800361613,
+  "kit80_real_final": 0.13152220794076036,
+  "kit80_real_best": 0.1286279642380834
+ },
+ "seconds": 13286.908339977264
+}

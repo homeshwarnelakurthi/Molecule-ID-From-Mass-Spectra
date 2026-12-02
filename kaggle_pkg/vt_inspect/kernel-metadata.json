@@ -1,0 +1,17 @@
+{
+ "id": "homeshwarrao/casmi26-vt-inspect",
+ "title": "casmi26-vt-inspect",
+ "code_file": "casmi26-vt-inspect.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": false,
+ "enable_internet": false,
+ "dataset_sources": [
+  "ishankarnick/casmi26-vt0",
+  "ishankarnick/casmi26-vtlp"
+ ],
+ "competition_sources": [],
+ "kernel_sources": [],
+ "model_sources": []
+}

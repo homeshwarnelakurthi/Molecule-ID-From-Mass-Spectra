@@ -1,0 +1,21 @@
+{
+ "id": "homeshwarrao/casmi26-engine2-schema",
+ "title": "casmi26-engine2-schema",
+ "code_file": "engine2_schema.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": false,
+ "enable_internet": false,
+ "dataset_sources": [
+  "prvsiyan/casmi26-ranker-features",
+  "megayak/casmi26-simulated-ranker-rows",
+  "prvsiyan/casmi26-fp-models-v2",
+  "prvsiyan/coconut-casmi26-candidates",
+  "sergiomalv/casmi-chebi-lmsd-structures",
+  "franciscoangulo/casmi26-pubchemlite-cc0-candidate-fingerprints"
+ ],
+ "competition_sources": ["enveda-CASMI26-molecule-id-mass-spectra"],
+ "kernel_sources": [],
+ "model_sources": []
+}

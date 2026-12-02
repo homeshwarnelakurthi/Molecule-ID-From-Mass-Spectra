@@ -1,0 +1,23 @@
+{
+ "id": "homeshwarrao/casmi26-vt-own",
+ "title": "casmi26-vt-own",
+ "code_file": "casmi26-vt-own.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": false,
+ "enable_internet": false,
+ "dataset_sources": [],
+ "competition_sources": [],
+ "kernel_sources": [
+  "homeshwarrao/casmi26-vt-build-s00",
+  "homeshwarrao/casmi26-vt-build-s01",
+  "homeshwarrao/casmi26-vt-build-s02",
+  "homeshwarrao/casmi26-vt-build-s03",
+  "homeshwarrao/casmi26-vt-build-s04",
+  "homeshwarrao/casmi26-vt-build-s05",
+  "homeshwarrao/casmi26-vt-build-s06",
+  "homeshwarrao/casmi26-vt-build-s07"
+ ],
+ "model_sources": []
+}

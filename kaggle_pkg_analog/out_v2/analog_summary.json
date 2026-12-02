@@ -1,0 +1,32 @@
+{
+  "stage_seconds": {
+    "build_library": 74,
+    "analog_search": 319,
+    "generate": 480
+  },
+  "shards_ok": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "exit_codes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "molecules": 1750,
+  "sec_per_mol_mean": 0.87,
+  "found_any_by_class": {
+    "1": 0.558,
+    "2": 0.26,
+    "3": 0.4597
+  },
+  "n_gen_median_by_class": {
+    "1": 289.0,
+    "2": 151.0,
+    "3": 239.0
+  },
+  "runtime_min": 14.7
+}

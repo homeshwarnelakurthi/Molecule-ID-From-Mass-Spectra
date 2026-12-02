@@ -1,0 +1,20 @@
+[
+  {
+    "epoch": 1,
+    "loss": 4.76621340751648,
+    "steps": 50,
+    "seconds": 1.7501103669999338,
+    "partial_epoch": false,
+    "diagnostic_mrr25": 0.02862184685164225,
+    "top1": 0.005
+  },
+  {
+    "epoch": 2,
+    "loss": 4.172996602058411,
+    "steps": 50,
+    "seconds": 1.6381488699998954,
+    "partial_epoch": false,
+    "diagnostic_mrr25": 0.06713221456270654,
+    "top1": 0.04
+  }
+]

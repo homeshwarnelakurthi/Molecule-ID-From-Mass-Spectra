@@ -1,0 +1,23 @@
+{
+  "id": "homeshwarrao/casmi26-class3-fwd-verify",
+  "title": "casmi26-class3-fwd-verify",
+  "code_file": "class3_fwd_verify.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": [
+    "homeshwarrao/casmi26-fwd-models",
+    "homeshwarrao/casmi26-baseline-artifacts",
+    "homeshwarrao/casmi26-holdout"
+  ],
+  "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+  ],
+  "kernel_sources": [
+    "homeshwarrao/casmi26-analog-holdout"
+  ],
+  "model_sources": []
+}

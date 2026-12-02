@@ -1,0 +1,58 @@
+params new: {'MAX_PUBCHEM': 8000, 'PPM': 5.0, 'PREFILTER': 'fp', 'MAX_WINDOW': 40000}
+params base: {'MAX_PUBCHEM': 4000, 'PPM': 5.0, 'PREFILTER': 'fp', 'MAX_WINDOW': 40000}
+
+recall_in_pool / first-stage MRR by class/source
+                     n  recall_in_pool_base  mrr_base  recall_in_pool_new  mrr_new
+sim_class source                                                                 
+1         np_ex    71               1.0000    0.9371              1.0000   0.9484
+          public  300               0.9733    0.8293              0.9733   0.8156
+2         e180    600               0.9633    0.5688              0.9717   0.5727
+          np_ex    96               1.0000    0.4662              1.0000   0.4631
+          public  150               0.7000    0.3046              0.7067   0.2950
+3         e180    150               0.0000    0.0033              0.0000   0.0033
+          np_ex    83               0.0000    0.0563              0.0000   0.0477
+          public  300               0.0000    0.0416              0.0000   0.0453
+recall by class base {'1': 0.9784, '2': 0.9208, '3': 0.0} new {'1': 0.9784, '2': 0.9279, '3': 0.0}
+
+candidates/molecule: base median 3798 mean 2797 p90 4223 max 5827 total 4894774 | new median 3798 mean 4158 p90 8172 max 8633 total 7276724
+runtime_min base 151.4 new 147.9
+stage seconds (base -> new): {'build_candidates': (120, 118), 'build_library': (113, 101), 'features': (15, 13), 'fp_features': (1950, 1829), 'rank_diag': (33, 42), 'ranker_cv': (666, 873), 'ranker_fit': (165, 228), 'score': (465, 450), 'score_fa_vs_f': (938, 867), 'score_stage2_analog': (911, 879), 'score_stage2_frag': (982, 889), 'score_stage2_frag_analog': (944, 885), 'stage2_cv': (1682, 1606), 'stage2_fit': (68, 69)}
+
+== first stage: weighted MRR base 0.3573 -> new 0.3553; paired delta -0.0020 95% CI [-0.0072, +0.0032] P(delta>0)=0.219; per-class delta {1: -0.0089, 2: 0.0007, 3: 0.0008}
+   per-class MRR base {1: 0.85, 2: 0.5103, 3: 0.0331} new {1: 0.841, 2: 0.511, 3: 0.0339}
+                   delta  n_up  n_down
+sim_class source                      
+1         np_ex   0.0113     4       1
+          public -0.0137    22      24
+2         e180    0.0039    80      81
+          np_ex  -0.0031    21      24
+          public -0.0096    18      17
+3         e180    0.0000     0       0
+          np_ex  -0.0086     1       3
+          public  0.0037     5       1
+
+== stage2 frag: weighted MRR base 0.3733 -> new 0.3776; paired delta +0.0043 95% CI [-0.0008, +0.0095] P(delta>0)=0.952; per-class delta {1: 0.0067, 2: 0.0037, 3: 0.0033}
+   per-class MRR base {1: 0.8347, 2: 0.6057, 3: 0.0355} new {1: 0.8414, 2: 0.6094, 3: 0.0388}
+                   delta  n_up  n_down
+sim_class source                      
+1         np_ex   0.0289     4       0
+          public  0.0015    21      18
+2         e180    0.0037    66      66
+          np_ex   0.0037    22      18
+          public  0.0038    24      17
+3         e180    0.0000     0       0
+          np_ex  -0.0005     2       3
+          public  0.0060     4       1
+
+== stage2 frag_analog: weighted MRR base 0.3917 -> new 0.3928; paired delta +0.0011 95% CI [-0.0042, +0.0062] P(delta>0)=0.662; per-class delta {1: 0.0019, 2: 0.0038, 3: -0.0003}
+   per-class MRR base {1: 0.8451, 2: 0.6693, 3: 0.0408} new {1: 0.8471, 2: 0.6731, 3: 0.0404}
+                   delta  n_up  n_down
+sim_class source                      
+1         np_ex   0.0023     3       2
+          public  0.0019    22      17
+2         e180    0.0091    55      41
+          np_ex  -0.0120    13      15
+          public -0.0073    20      15
+3         e180    0.0000     0       0
+          np_ex  -0.0026     4       3
+          public  0.0001     4       4
