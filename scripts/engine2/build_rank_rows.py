@@ -108,7 +108,7 @@ def main():
         return g, q2, c1
 
     def query(rows):
-        specs, precs, modes, ces, adds = [], [], [], [], []
+        specs, precs, modes, ces, adds, fams = [], [], [], [], [], []
         for r in rows:
             m = meta.loc[r]
             md = 1.0 if str(m.ionization_mode) == 'positive' else -1.0
@@ -117,20 +117,38 @@ def main():
             specs.append((L['mz'][L['off'][r]:L['off'][r + 1]].astype(np.float64) - sh,
                           L['it'][L['off'][r]:L['off'][r + 1]].astype(np.float64)))
             precs.append(L['prec'][r] - sh); modes.append(md); ces.append(E.parse_ce(m.collision_energy_ev)); adds.append(L['add'][r])
-        return specs, np.array(precs), adds, np.array(modes), np.array(ces, np.float32)
+            fams.append(E.FAMILIES[int(L['fam'][r])])
+        return specs, np.array(precs), adds, np.array(modes), np.array(ces, np.float32), fams
+
+    if os.environ.get('E2_PC'):   # PC rows: extend the pool with full-PubChem candidates exactly as at test time
+        pcq = []
+        for q in mine:
+            rows = rows_of[q]
+            rows = rows[[a_ in pv.ADDUCTS and (L['off'][r + 1] > L['off'][r]) for r, a_ in zip(rows, L['add'][rows])]][:a.max_spec]
+            if not len(rows): continue
+            qq = query(rows)
+            pcq.append((q, float(E.POOL['mass'][k2i[q]]), fpm.logits(fpm.items(*qq[:5], fams=qq[5]))))
+        E.pc_extend(os.environ['E2_PC'], pcq, int(os.environ.get('E2_PC_K', '100')), a.workers,
+                    os.path.join(a.pool, 'bits.npy'), 0)
+        L['row_p'] = E.POOL['k2i'].reindex(L['ik']).fillna(-1).values.astype(np.int64)   # pool was re-sorted
+        I = E.build_index(L); k2i = E.POOL['k2i']
+        reps = set(np.concatenate([I[n]['rep'] for n in ('all', 'pos', 'neg')]).tolist())
+        libset = I['lib_rows']
 
     # order by mass so a batch shares candidates (MetFrag-lite cache per batch)
     mine = sorted(mine, key=lambda q: float(E.POOL['mass'][k2i[q]]))
     out = dict(X=[], X_ours=[], Y=[], M=[], G=[], Gk=[], Qs=[])
     stats = dict(queries=0, sims=0, no_positive=0, skipped=0, c1_skipped=0, nc=[], pos_rank_lib=[])
-    blocks = list(E.OURS_BLOCKS)
+    blocks = list(E.OURS_BLOCKS) + (['ffx'] if E.FFM is not None else [])
+    pv_blocks = ['base'] + (['ffx'] if E.FFM is not None else [])
 
     def save(final=False):
         if not out['Y']: return
         np.savez_compressed(a.out, X=np.concatenate(out['X']), X_ours=np.concatenate(out['X_ours']),
                             Y=np.concatenate(out['Y']).astype(np.int8), M=np.concatenate(out['M']).astype(np.int8),
                             G=np.concatenate(out['G']).astype(np.int32), Gk=np.concatenate(out['Gk']),
-                            Qs=np.concatenate(out['Qs']), blocks=np.array(blocks))
+                            Qs=np.concatenate(out['Qs']), blocks=np.array(blocks),
+                            pv_blocks=np.array(pv_blocks))
         s = {k: v for k, v in stats.items() if not isinstance(v, list)}
         s.update(rows=int(sum(len(y) for y in out['Y'])), nc_median=float(np.median(stats['nc'])) if stats['nc'] else 0,
                  minutes=round((time.time() - t0) / 60, 1), final=final, args=vars(a))
@@ -146,14 +164,15 @@ def main():
             p = int(k2i[q]); stats['queries'] += 1
             for M_, rows, kw in ((0, c1, dict(excl_rows=c1)), (1, q2, dict(excl_p=p))):
                 if rows is None: stats['c1_skipped'] += 1; continue
-                r = E.molecule_record(L, I, fpm, q, *query(rows), **kw)
+                qq = query(rows)
+                r = E.molecule_record(L, I, fpm, q, *qq[:5], fams=qq[5], **kw)
                 recs.append(r); info.append((q, M_, g))
         E.compute_frag(recs, a.workers)
         for r, (q, M_, g) in zip(recs, info):
             if not len(r['cand']): stats['no_positive'] += 1; continue
             y = (E.POOL['keys'][r['cand']] == q).astype(np.int8)
             if not y.any(): stats['no_positive'] += 1; continue
-            Xp = E.features(r, ['base'], True); Xo = E.features(r, blocks, False)
+            Xp = E.features(r, pv_blocks, True); Xo = E.features(r, blocks, False)
             stats['nc'].append(len(y)); stats['sims'] += 1
             keep = np.arange(len(y))
             if len(y) > a.cap:

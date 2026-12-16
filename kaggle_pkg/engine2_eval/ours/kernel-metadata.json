@@ -18,7 +18,8 @@
  "kernel_sources": [
   "homeshwarrao/casmi26-engine2-pool",
   "homeshwarrao/casmi26-engine2-rows-e2v1-s0",
-  "homeshwarrao/casmi26-engine2-rows-e2v1-s1"
+  "homeshwarrao/casmi26-engine2-rows-e2v1-s1",
+  "homeshwarrao/casmi26-engine2-rows-e2v1-s2"
  ],
  "model_sources": []
 }

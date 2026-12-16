@@ -70,3 +70,9 @@ logs/
 
 # Presentation-asset prompt notes (not part of the technical record)
 research/visual/
+
+# Built Kaggle notebooks: each embeds FROZEN_B64, a compressed copy of a third-party
+# public Kaggle pipeline. Not ours to re-host. The builder scripts that generate them
+# (kaggle_pkg/*/build_*.py) are committed instead; see NOTICE.
+kaggle_pkg/*/casmi26-*.ipynb
+kaggle_pkg/probe_state/

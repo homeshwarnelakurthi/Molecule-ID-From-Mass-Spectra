@@ -1,0 +1,27 @@
+{
+  "id": "homeshwarrao/casmi26-baseline-full",
+  "title": "casmi26-baseline-full",
+  "code_file": "casmi26-baseline.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "dataset_sources": [
+    "homeshwarrao/casmi26-baseline-artifacts",
+    "metric/rdkit-2026-3-3-wheel",
+    "homeshwarrao/casmi26-fwd-models"
+  ],
+  "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+  ],
+  "kernel_sources": [
+    "homeshwarrao/casmi26-data-build",
+    "homeshwarrao/casmi26-ext-library",
+    "homeshwarrao/casmi26-pubchem-pop",
+    "homeshwarrao/casmi26-train-fpnet2-full-s0",
+    "homeshwarrao/casmi26-train-fpnet2-full-s1"
+  ],
+  "model_sources": [],
+  "machine_shape": "NvidiaTeslaT4"
+}

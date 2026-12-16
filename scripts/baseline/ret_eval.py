@@ -72,6 +72,8 @@ def metrics(r):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--models', required=True, help='comma list name=path (PeakFormer fp_model2-format weights)')
+    ap.add_argument('--molset', default='', help='comma list name=path of MolSet-FP (fp_molset.py) weights: one '
+                    'fingerprint per molecule from all its spectra (scored like a group: ll = log-odds of P, dot = logit)')
     ap.add_argument('--ens', default='', help='comma list name=a+b+c ensembles of --models names')
     ap.add_argument('--ref', default='', help='reference model name for paired bootstrap differences')
     ap.add_argument('--queries', default=str(DATA / 'holdout/test.parquet'))
@@ -87,7 +89,8 @@ def main():
     dev = 'cuda' if torch.cuda.is_available() else 'cpu'
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     fe.HOLDOUT_FIX = True
-    q = fe.prepare_queries(pd.read_parquet(a.queries))
+    raw_q = pd.read_parquet(a.queries)
+    q = fe.prepare_queries(raw_q)
     q = q[q.mz.map(len) >= 3].reset_index(drop=True)
     sol = pd.read_csv(DATA / 'holdout/solution_meta.csv')
     ans = pd.read_csv(DATA / 'holdout/solution.csv').set_index('molecule_id').smiles.to_dict()
@@ -123,6 +126,28 @@ def main():
         return (np.log(P) - np.log1p(-P)).astype(np.float32), zd.astype(np.float32)
 
     rows_of = q.groupby('molecule_id').indices
+    MS = {}   # molset name -> {molecule_id: (log-odds, logit)}
+    if a.molset:
+        from fp_molset import load_molset, predict_molecule
+        def family(inst):   # same mapping as build_library.family (inlined: the kernel code bundle may lack it)
+            t = str(inst).lower()
+            if 'tims' in t: return 'timsTOF'
+            if 'orbitrap' in t or 'qft' in t or 'itft' in t or 'hybrid ft' in t or t.startswith('ft'): return 'orbitrap'
+            if 'tof' in t: return 'tof'
+            if 'qq' in t or 'trap' in t or 'it' == t: return 'lowres'
+            return 'other'
+        fam_of = dict(zip(raw_q.spectrum_id, raw_q.instrument_type.map(family)))
+        for spec in a.molset.split(','):
+            nm, path = spec.split('=')
+            ms = load_molset(path, dev); MS[nm] = {}
+            for mid, rws in rows_of.items():
+                rws = list(rws)[:8]
+                P = predict_molecule(ms, [items[i] for i in rws], [fam_of.get(q.spectrum_id[i], 'other') for i in rws])
+                P = np.clip(P.astype(np.float64), 1e-4, 1 - 1e-4)
+                lo = (np.log(P) - np.log1p(-P)).astype(np.float32)
+                MS[nm][mid] = (lo, lo)
+            groups[nm] = None; del ms
+        print(f'molset models {list(MS)} ({time.time() - t0:.0f}s)', flush=True)
     jobs = [(r.molecule_id, float(med[r.molecule_id]), r.ik14) for r in sol.itertuples()]
     cls = dict(zip(sol.molecule_id, sol.sim_class))
     res = []
@@ -132,7 +157,7 @@ def main():
             rec = dict(molecule_id=mid, n_window=n0, n_cands=len(fps))
             rows = rows_of[mid]
             for gname, g in groups.items():
-                lo, zd = mol_vecs(g, rows)
+                lo, zd = MS[gname][mid] if g is None else mol_vecs(g, rows)
                 for kind, v in (('ll', lo), ('dot', zd)):
                     s = bits @ v
                     rec[f'rank_{gname}_{kind}'] = 1 + float((s[1:] > s[0]).sum()) + 0.5 * float((s[1:] == s[0]).sum())

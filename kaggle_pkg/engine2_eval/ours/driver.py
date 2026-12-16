@@ -19,7 +19,7 @@ if MODE == 'ours':
     for p in sorted(glob.glob('/kaggle/input/**/rows/rows_*.npz', recursive=True), key=len):
         if os.path.basename(p) not in seen: seen.add(os.path.basename(p)); rows.append(p)
     cmd += ['--pool', os.path.dirname(find('e2pool/pool.parquet')), '--rows', *rows,
-            '--fp', find('fpnet2.pt'), find('fpnet2_s1.pt'), find('fpnet2_s2.pt'), '--code', os.path.dirname(find('code/fp_model2.py'))]
+            '--fp', *([find('molset.pt')] if 'fpnet2' == 'molset' else [find('fpnet2.pt'), find('fpnet2_s1.pt'), find('fpnet2_s2.pt')]), '--code', os.path.dirname(find('code/fp_model2.py'))]
 else:
     fps = sorted(p for p in glob.glob('/kaggle/input/**/fp_*.pt', recursive=True) if 'casmi26-fp-models-v2' in p)
     cmd += ['--fp', *fps, '--orig-pv-rows', find('rank_train.npz'), '--orig-ours-rows', find('sim_rank_rows_nofp.npz')]

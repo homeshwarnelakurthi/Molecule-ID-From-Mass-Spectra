@@ -1,0 +1,28 @@
+{
+ "id": "homeshwarrao/casmi26-engine2-eval-ours-e2p-s2",
+ "title": "casmi26-engine2-eval-ours-e2p-s2",
+ "code_file": "casmi26-engine2-eval-ours-e2p-s2.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": false,
+ "enable_internet": false,
+ "dataset_sources": [
+  "metric/rdkit-2026-3-3-wheel",
+  "homeshwarrao/casmi26-holdout",
+  "homeshwarrao/casmi26-baseline-artifacts"
+ ],
+ "competition_sources": [
+  "enveda-CASMI26-molecule-id-mass-spectra"
+ ],
+ "kernel_sources": [
+  "homeshwarrao/casmi26-engine2-pool",
+  "homeshwarrao/casmi26-engine2-rows-e2p-s0",
+  "homeshwarrao/casmi26-engine2-rows-e2p-s1",
+  "homeshwarrao/casmi26-engine2-rows-e2p-s2",
+  "homeshwarrao/casmi26-engine2-rows-e2p-s3",
+  "homeshwarrao/casmi26-engine2-rows-e2p-s4",
+  "homeshwarrao/casmi26-data-build"
+ ],
+ "model_sources": []
+}

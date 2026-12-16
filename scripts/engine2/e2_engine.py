@@ -89,7 +89,7 @@ def load_library(path, exclude_rows=None):
     off = np.zeros(n_rows + 1, np.int64)
     allmz = np.empty(npk, np.float32); allin = np.empty(npk, np.float32)
     prec, add, pol, ik, smi = [], [], [], [], []
-    fo, tims = [], []
+    fo, tims, fam = [], [], []
     r0 = p0 = 0
     for i in range(f.num_row_groups):
         t = f.read_row_group(i, columns=["inchikey14", "normalized_smiles", "adduct", "precursor_mz", "ionization_mode",
@@ -106,8 +106,9 @@ def load_library(path, exclude_rows=None):
         ik += t.column("inchikey14").cast(pa.string()).to_pylist()
         smi += t.column("normalized_smiles").cast(pa.string()).to_pylist()
         fo += t.column("molecular_formula").cast(pa.string()).to_pylist()
-        tims.append(np.array([isinstance(x, str) and x.lower().replace("-", "").replace(" ", "") == "timstof"
-                              for x in t.column("instrument_type").cast(pa.string()).to_pylist()]))
+        _it = t.column("instrument_type").cast(pa.string()).to_pylist()
+        tims.append(np.array([isinstance(x, str) and x.lower().replace("-", "").replace(" ", "") == "timstof" for x in _it]))
+        fam.append(np.array([FAMILIES.index(family(x)) for x in _it], np.int8))      # M2: instrument family
         r0 += n; p0 += k
         del t, mzc, itc
     prec = np.concatenate(prec); add = np.asarray(add, dtype=object)
@@ -116,7 +117,7 @@ def load_library(path, exclude_rows=None):
     _fm = {x: formula_mass(x) for x in set(v for v in fo if isinstance(v, str))}
     nmf = np.array([_fm.get(x, np.nan) if isinstance(x, str) else np.nan for x in fo])
     nm = np.where(np.isfinite(nmf), nmf, nmp)
-    tims = np.concatenate(tims)
+    tims = np.concatenate(tims); fam = np.concatenate(fam)
     log(f"library mass index: formula {np.isfinite(nmf).mean():.1%}, timsTOF rows {tims.mean():.1%}")
     del fo
     ik = np.asarray(ik, dtype=object); smi = np.asarray(smi, dtype=object)
@@ -124,7 +125,7 @@ def load_library(path, exclude_rows=None):
     if exclude_rows is not None and len(exclude_rows):                     # E2: holdout library
         ik[np.asarray(exclude_rows, np.int64)] = None; smi[np.asarray(exclude_rows, np.int64)] = None
         log(f"E2: {len(exclude_rows):,} library rows excluded")
-    return dict(off=off, mz=allmz, it=allin, prec=prec, nm=nm, pol=pol, tims=tims, add=add,
+    return dict(off=off, mz=allmz, it=allin, prec=prec, nm=nm, pol=pol, tims=tims, fam=fam, add=add,
                 ik=ik, smi=smi, ik_all=ik_all)
 
 
@@ -171,6 +172,131 @@ def pool_window(t, ppm):
     a = np.searchsorted(POOL["mass"], t * (1 - ppm / 1e6), "left")
     b = np.searchsorted(POOL["mass"], t * (1 + ppm / 1e6), "right")
     return np.arange(a, b)
+
+
+# ---------------------------------------------------------------------------------------------
+# PC: full-PubChem pool extension (class 2).  Opt-in with E2_PC=<dir of our pubchem_full build>
+# (scripts/data/build_candidate_dbs.py pubchem_full; NCBI CID-SMILES / CID-Mass / CID-InChI-Key, 104M rows).
+# Per query molecule: every clean PubChem structure in the +-PPM_WIN window that is not already in the pool is scored
+# by its Morgan-2048 r2 bits against the PeakFormer logits (log-likelihood up to a per-molecule constant = bits . z);
+# the top E2_PC_K enter the pool with both fingerprint spaces, before the library index and ranking are built.
+# ---------------------------------------------------------------------------------------------
+PC_STATS = {}
+
+
+def _pc_mfp_job(smiles):
+    from rdkit import Chem, RDLogger
+    from rdkit.Chem import rdFingerprintGenerator
+    RDLogger.DisableLog("rdApp.*")
+    mm = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=2048)
+    out = np.zeros((len(smiles), 256), np.uint8); ok = np.zeros(len(smiles), bool)
+    for i, s in enumerate(smiles):
+        try:
+            m = Chem.MolFromSmiles(s)
+            if m is None: continue
+            out[i] = np.packbits(mm.GetFingerprintAsNumPy(m).astype(np.uint8)); ok[i] = True
+        except Exception:
+            pass
+    return out, ok
+
+
+def _pc_full_job(smiles):
+    """Pool conventions (build_pool.py): stereo removed, canonical SMILES; analog bits (10,407 before bits.npy)."""
+    from rdkit import Chem, RDLogger
+    from rdkit.Chem import MACCSkeys, rdFingerprintGenerator
+    RDLogger.DisableLog("rdApp.*")
+    m2 = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=4096)
+    m3 = rdFingerprintGenerator.GetMorganGenerator(radius=3, fpSize=4096)
+    rk = rdFingerprintGenerator.GetRDKitFPGenerator(fpSize=2048, maxPath=6)
+    mm = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=2048)
+    n = len(smiles)
+    full = np.zeros((n, 10407), np.uint8); mfp = np.zeros((n, 256), np.uint8); ok = np.zeros(n, bool); smi = [None] * n
+    for i, s in enumerate(smiles):
+        try:
+            m = Chem.MolFromSmiles(s)
+            if m is None: continue
+            Chem.RemoveStereochemistry(m)
+            full[i] = np.concatenate([m2.GetFingerprintAsNumPy(m).astype(np.uint8), m3.GetFingerprintAsNumPy(m).astype(np.uint8),
+                                      rk.GetFingerprintAsNumPy(m).astype(np.uint8), np.array(MACCSkeys.GenMACCSKeys(m), np.uint8)])
+            mfp[i] = np.packbits(mm.GetFingerprintAsNumPy(m).astype(np.uint8)); smi[i] = Chem.MolToSmiles(m); ok[i] = True
+        except Exception:
+            pass
+    return full, mfp, ok, smi
+
+
+def _pc_map(fn, items, workers, chunk):
+    from concurrent.futures import ProcessPoolExecutor
+    jobs = [items[i:i + chunk] for i in range(0, len(items), chunk)]
+    if workers <= 1: return [fn(j) for j in jobs]
+    with ProcessPoolExecutor(workers) as ex:
+        return list(ex.map(fn, jobs))
+
+
+def pc_extend(pc_dir, queries, k, workers, bits_path, dump_n=0):
+    """queries: list of (mid, target_mass, zlog or None). Appends the kept PubChem structures to POOL (re-sorted by mass).
+    Must run before L['row_p'] / build_index (pool indices change)."""
+    global POOL
+    t0 = time.time()
+    idx = json.load(open(os.path.join(pc_dir, "index.json")))
+    q = [x for x in queries if x[2] is not None and np.isfinite(x[1])]
+    if not q: return
+    T = np.array([x[1] for x in q]); lo = T * (1 - CFG.PPM_WIN / 1e6); hi = T * (1 + CFG.PPM_WIN / 1e6)
+    known = set(POOL["keys"].tolist())
+    if os.environ.get("E2_PC_EXCLUDE"):   # holdout only: structures that must stay out of reach (simulated class-3 answers)
+        known |= set(open(os.environ["E2_PC_EXCLUDE"]).read().split())
+    U_s, U_k, U_m, uid = [], [], [], {}
+    win = [[] for _ in q]
+    for p in idx["parts"]:
+        sel = np.where((hi >= p["min_mass"]) & (lo <= p["max_mass"]))[0]
+        if not len(sel): continue
+        t = pq.read_table(os.path.join(pc_dir, p["file"]), columns=["smiles", "ik14", "mass", "multi", "charged", "isotopic"])
+        m = t.column("mass").to_numpy()
+        bad = t.column("multi").to_numpy() | t.column("charged").to_numpy() | t.column("isotopic").to_numpy()
+        sm = t.column("smiles").to_numpy(zero_copy_only=False); ik = t.column("ik14").to_numpy(zero_copy_only=False)
+        for j in sel:
+            a = np.searchsorted(m, lo[j], "left"); b = np.searchsorted(m, hi[j], "right")
+            for r in range(a, b):
+                if bad[r]: continue
+                key = ik[r]
+                if key in known: continue
+                u = uid.get(key)
+                if u is None:
+                    u = uid[key] = len(U_s); U_s.append(sm[r]); U_k.append(key); U_m.append(float(m[r]))
+                win[j].append(u)
+        del t
+    log(f"PC: {len(U_s):,} unique PubChem window structures for {len(q)} molecules "
+        f"(median window {int(np.median([len(w) for w in win])) if win else 0}) in {time.time() - t0:.0f}s")
+    res = _pc_map(_pc_mfp_job, U_s, workers, 20000)
+    MF = np.concatenate([r[0] for r in res]); OK = np.concatenate([r[1] for r in res]); del res
+    log(f"PC: Morgan bits for {int(OK.sum()):,}/{len(OK):,} in {time.time() - t0:.0f}s")
+    keep = set()
+    for (mid, tgt, z), w in zip(q, win):
+        w = np.array([u for u in w if OK[u]], np.int64)
+        if not len(w): PC_STATS[str(mid)] = dict(n=0, top=[]); continue
+        s = np.unpackbits(MF[w], axis=1).astype(np.float32) @ np.asarray(z, np.float32)
+        o = np.argsort(-s, kind="mergesort")
+        keep.update(w[o[:k]].tolist())
+        PC_STATS[str(mid)] = dict(n=int(len(w)), top=[U_k[u] for u in w[o[:dump_n]]] if dump_n else [])
+    del MF
+    kl = sorted(keep)
+    res = _pc_map(_pc_full_job, [U_s[u] for u in kl], workers, 2000)
+    full = np.concatenate([r[0] for r in res]); mfp = np.concatenate([r[1] for r in res])
+    ok = np.concatenate([r[2] for r in res]); smi = [s for r in res for s in r[3]]; del res
+    bits = np.load(bits_path)
+    fp = np.packbits(full[:, bits][ok], axis=1); del full
+    nb = POOL["fp"].shape[1]
+    if fp.shape[1] < nb: fp = np.pad(fp, ((0, 0), (0, nb - fp.shape[1])))
+    kl = np.array(kl, np.int64)[ok]
+    new = dict(fp=fp, mfp=mfp[ok], mass=np.array([U_m[u] for u in kl]), keys=np.array([U_k[u] for u in kl], dtype=object),
+               smiles=np.array([s for s, o_ in zip(smi, ok) if o_], dtype=object))
+    n0 = len(POOL["mass"])
+    NP = {f: np.concatenate([POOL[f], new[f]]) for f in ("fp", "mfp", "mass", "keys", "smiles")}
+    o = np.argsort(NP["mass"], kind="mergesort")
+    NP = {f: v[o] for f, v in NP.items()}
+    NP["pc"] = o >= n0
+    k2i = pd.Series(np.arange(len(NP["keys"])), index=NP["keys"]); NP["k2i"] = k2i[~k2i.index.duplicated()]
+    POOL.update(NP)   # one step: a failure above leaves the original pool untouched
+    log(f"PC: pool {n0:,} -> {len(POOL['mass']):,} (+{len(kl):,} PubChem, K {k}) in {time.time() - t0:.0f}s")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -269,6 +395,19 @@ def parse_ce(v):
         return 25.0
 
 
+FAMILIES = ["timsTOF", "orbitrap", "tof", "lowres", "other"]   # M2: fp_molset.FAMILIES order
+
+
+def family(inst):
+    """Instrument family (same mapping as scripts/baseline/build_library.family)."""
+    t = str(inst).lower()
+    if "tims" in t: return "timsTOF"
+    if "orbitrap" in t or "qft" in t or "itft" in t or "hybrid ft" in t or t.startswith("ft"): return "orbitrap"
+    if "tof" in t: return "tof"
+    if "qq" in t or "trap" in t or "it" == t: return "lowres"
+    return "other"
+
+
 # ---------------------------------------------------------------------------------------------
 # E2: spectrum -> fingerprint model = our PeakFormer fpnet2 (replaces pv_fp / prvsiyan fp-models-v2)
 # ---------------------------------------------------------------------------------------------
@@ -276,17 +415,30 @@ class FPModels:
     def __init__(self, paths, code_dir, dev=None):
         import torch
         if code_dir not in sys.path: sys.path.insert(0, code_dir)
+        here = os.path.dirname(os.path.abspath(__file__))
+        if here not in sys.path: sys.path.append(here)       # M2: fp_molset.py ships next to this file
         os.environ.setdefault("CASMI_ROOT", "/tmp/e2root")   # common.py creates <root>/data/work; inputs are read-only
         import fp_model2, common  # scripts/baseline (homeshwarrao/casmi26-baseline-artifacts/code)
         self.torch, self.F, self.C = torch, fp_model2, common
         self.dev = dev or ("cuda" if torch.cuda.is_available() else "cpu")
-        self.models = [fp_model2.load_model2(p, self.dev) for p in paths]
-        log(f"E2 fp models: {len(self.models)} PeakFormer on {self.dev}: {[os.path.basename(p) for p in paths]}")
+        self.molset = any(os.path.basename(p).startswith("molset") for p in paths)
+        if self.molset:                                      # M2 MolSet-FP: one fingerprint from all spectra of a molecule
+            assert len(paths) == 1, "MolSet runs alone"
+            import fp_molset
+            self.M = fp_molset
+            self.models = [fp_molset.load_molset(paths[0], self.dev)]
+        else:
+            self.models = [fp_model2.load_model2(p, self.dev) for p in paths]
+        self.fams = None
+        log(f"E2 fp models: {len(self.models)} {'MolSet' if self.molset else 'PeakFormer'} on {self.dev}: "
+            f"{[os.path.basename(p) for p in paths]}")
 
-    def items(self, specs, precs, adducts, modes, ces):
-        """specs already electron-corrected; mirrors scripts/baseline/features.prepare_queries."""
-        out = []
-        for (mz, it), p, a, md, ce in zip(specs, precs, adducts, modes, ces):
+    def items(self, specs, precs, adducts, modes, ces, fams=None):
+        """specs already electron-corrected; mirrors scripts/baseline/features.prepare_queries.
+        fams: instrument family per spectrum (M2); the kept ones are stored in self.fams for logits()."""
+        out, kf = [], []
+        fams = fams if fams is not None else ["timsTOF"] * len(precs)
+        for (mz, it), p, a, md, ce, fm in zip(specs, precs, adducts, modes, ces, fams):
             if a not in self.C.ADDUCTS: continue
             n, zc, d = self.C.ADDUCTS[a]
             if abs(zc) != 1: continue
@@ -294,11 +446,16 @@ class FPModels:
             if len(sm) < 3: continue
             out.append((sm, si, (float(p) * abs(zc) - d) / n, float(p), a, "positive" if md > 0 else "negative",
                         float(ce) if ce == ce else np.nan))
+            kf.append(fm)
+        self.fams = kf
         return out
 
     def logits(self, items):
         if not items: return None
         torch = self.torch
+        if self.molset:   # probabilities of the molecule's first 8 spectra -> log-odds (same space as PeakFormer logits)
+            pr = np.clip(self.M.predict_molecule(self.models[0], items, self.fams), 1e-6, 1 - 1e-6)
+            return np.log(pr / (1 - pr)).astype(np.float32)
         with torch.no_grad():
             b = self.F.to_t(self.F.pack_rows(items), self.dev)
             z = [self.F.run_model(m, b).float().mean(0).cpu().numpy() for m in self.models]
@@ -351,7 +508,17 @@ def blk_fragx(r, cfp):
     return np.column_stack(_rel(r["frag_ad"]) + _rel(r["frag_mean"]) + [r["frag_pol"]]).astype(np.float32)
 
 
-BLOCKS = {"base": blk_base, "mass": blk_mass, "libx": blk_libx, "anapol": blk_anapol, "fragx": blk_fragx}
+def blk_ffx(r, cfp):
+    """M1 FragFormer (research/ttt_model_designs.md): mean listwise score over the query's spectra, list-relative."""
+    v = r.get("ff")
+    if v is None: v = np.zeros(len(r["cand"]), np.float32)
+    v = np.asarray(v, np.float32)
+    z = (v - v.mean()) / (v.std() + 1e-6) if len(v) else v
+    return np.column_stack(_rel(v) + [z]).astype(np.float32)
+
+
+BLOCKS = {"base": blk_base, "mass": blk_mass, "libx": blk_libx, "anapol": blk_anapol, "fragx": blk_fragx,
+          "ffx": blk_ffx}
 
 
 def features(r, blocks, use_fp):
@@ -363,7 +530,7 @@ def features(r, blocks, use_fp):
 # ---------------------------------------------------------------------------------------------
 # per-molecule record (compute_channels body, one molecule; E2: sim exclusions + PeakFormer logits)
 # ---------------------------------------------------------------------------------------------
-def molecule_record(L, I, fpm, mid, raw_specs, precs, adducts, modes, ces, excl_rows=None, excl_p=-1):
+def molecule_record(L, I, fpm, mid, raw_specs, precs, adducts, modes, ces, excl_rows=None, excl_p=-1, fams=None):
     """raw_specs: list of (mz, it) (already electron-corrected where needed); modes: +1 / -1 per spectrum."""
     specs = []
     for (a_, b_), p in zip(raw_specs, precs):
@@ -380,12 +547,22 @@ def molecule_record(L, I, fpm, mid, raw_specs, precs, adducts, modes, ces, excl_
     lib, ana, anapol = molecule_channels(L, I, specs, precs, modes, target, excl_rows, excl_p)
     cand = pool_window(target, CFG.PPM_WIN)
     if len(cand) == 0: cand = pool_window(target, CFG.PPM_FALLBACK)
-    zlog = fpm.logits(fpm.items(raw_specs, precs, adducts, modes, ces)) if fpm is not None else None
+    zlog = fpm.logits(fpm.items(raw_specs, precs, adducts, modes, ces, fams)) if fpm is not None else None
     u, lmax, lmean, lsh, lcnt = lib
     pos = {int(x): i for i, x in enumerate(u)}
     ci = np.array([pos.get(int(c), -1) for c in cand], np.int64); has = ci >= 0
     rec.update(target=target, cand=cand, zlog=zlog, specs=specs, mode=float(np.mean(modes)), modes=modes,
                adducts=list(adducts), ana=ana, anapol=anapol)
+    if FFM is not None:   # FragFormer inputs: first FF_SPEC spectra; electron offset re-added (prep_spectrum removes it)
+        fq = []
+        for k_, ((a_, b_), p) in enumerate(zip(raw_specs, precs)):
+            if len(fq) >= FF_SPEC: break
+            tims = fams is not None and fams[k_] == "timsTOF"; pos = modes[k_] > 0
+            sh = ELECTRON if (tims and pos) else 0.0
+            ce = float(ces[k_]) if ces is not None and np.isfinite(ces[k_]) else float("nan")
+            fq.append((np.asarray(a_, np.float64) + sh, np.asarray(b_, np.float64), float(p) + sh,
+                       "positive" if pos else "negative", str(adducts[k_]), "timsTOF" if tims else "other", ce, len(a_)))
+        rec["ffq"] = fq
     for nm_, arr in (("lib", lmax), ("lib_mean", lmean), ("libsh", lsh), ("lib_cnt", lcnt)):
         v = np.zeros(len(cand), np.float32); v[has] = arr[ci[has]]; rec[nm_] = v
     return rec
@@ -412,7 +589,114 @@ def compute_frag(recs, workers):
                 F2[j, k] = pv.explain_score_adduct(fm, x, y, r["adducts"][k], tol=CFG.MZ_TOL)
                 F3[j, k] = pv.explain_score(fm, x, y, mode=r["modes"][k], tol=CFG.MZ_TOL)
         r["frag"] = F1.max(1); r["frag_ad"] = F2.max(1); r["frag_mean"] = F3.mean(1); r["frag_pol"] = F3.max(1)
+    if FFM is not None: compute_ff(recs, workers)
     return len(uc)
+
+
+# ---------------------------------------------------------------------------------------------
+# M1 FragFormer scorer (kaggle_pkg/train_fragformer; enabled by env E2_FF=<fragformer.pt>)
+# ---------------------------------------------------------------------------------------------
+FFM = None
+FF_SPEC = 3          # spectra per query scored
+FF_MAXC = 400        # candidates per list scored (rest get the list minimum)
+
+
+def setup_ff(path):
+    global FFM
+    import torch
+    import torch.nn as nn
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import fragformer_data  # noqa: F401  (frag.py + fragformer_data.py ship next to this file)
+
+    class FragFormer(nn.Module):   # = kaggle_pkg/train_fragformer/train-fragformer.py, dropout 0
+        def __init__(s, d, layers, heads, NP4, NM, NC, NS):
+            super().__init__()
+            s.peak_in = nn.Sequential(nn.Linear(NP4 + NM, d), nn.GELU(), nn.Linear(d, d))
+            s.cand_in = nn.Sequential(nn.Linear(NC, d), nn.GELU(), nn.Linear(d, d))
+            s.spec_in = nn.Sequential(nn.Linear(NS, d), nn.GELU(), nn.Linear(d, d))
+            s.cls = nn.Parameter(torch.zeros(1, 1, d))
+            s.enc = nn.TransformerEncoder(nn.TransformerEncoderLayer(d, heads, 4 * d, 0.0, batch_first=True,
+                                                                     norm_first=True, activation='gelu'), layers)
+            s.head = nn.Sequential(nn.LayerNorm(d), nn.Linear(d, d), nn.GELU(), nn.Linear(d, 1))
+
+        def forward(s, m, ct, pk, st, pm, cm):
+            G, C, P, _ = m.shape
+            x = torch.cat([m, pk[:, None].expand(G, C, P, pk.shape[-1])], -1)
+            tok = s.peak_in(x).reshape(G * C, P, -1)
+            extra = torch.stack([s.cand_in(ct).reshape(G * C, -1), s.spec_in(st)[:, None].expand(G, C, -1).reshape(G * C, -1)], 1)
+            tok = torch.cat([s.cls.expand(G * C, 1, -1), extra, tok], 1)
+            pad = torch.cat([torch.zeros(G * C, 3, dtype=torch.bool, device=m.device),
+                             ~pm[:, None].expand(G, C, P).reshape(G * C, P)], 1)
+            h = s.enc(tok, src_key_padding_mask=pad)[:, 0]
+            return s.head(h).reshape(G, C).masked_fill(~cm, -1e4)
+
+    dev = 'cuda' if torch.cuda.is_available() else 'cpu'
+    ck = torch.load(path, map_location=dev, weights_only=False)
+    c = ck['cfg']
+    m = FragFormer(c['D_MODEL'], c['LAYERS'], c['HEADS'], c['NP4'], c['NM'], c['NC'], c['NS']).to(dev)
+    m.load_state_dict(ck['model']); m.eval()
+    if dev == 'cpu': torch.set_num_threads(os.cpu_count() or 4)
+    FFM = dict(model=m, cfg=c, dev=dev,
+               norm={k: (np.array(v[0], np.float32), np.array(v[1], np.float32)) for k, v in ck['norm'].items()})
+    log(f"E2 FragFormer feature on {dev}: {os.path.basename(path)}")
+
+
+def _ff_work(groups):
+    import fragformer_data as FD
+    recs, _, _ = FD.work_groups(groups)
+    return recs
+
+
+def compute_ff(recs, workers, pair_batch=256):   # CPU peak ~2.4 MB per pair in a batch
+    """r['ff'] = FragFormer score per candidate, mean over the first FF_SPEC spectra (list minimum beyond FF_MAXC)."""
+    import torch
+    live = [r for r in recs if len(r["cand"]) and r.get("ffq")]
+    groups = []
+    for ri, r in enumerate(live):
+        smis = list(POOL["smiles"][r["cand"][:FF_MAXC]])
+        cands = [('', s, 9, 0, i + 1, float('nan'), '') for i, s in enumerate(smis)]
+        for si, spec in enumerate(r["ffq"]):
+            groups.append(dict(spec=spec, cands=cands, meta=dict(key=f'{ri}|{si}')))
+    if not groups: return
+    bs = max(1, min(40, len(groups) // max(workers * 4, 1)))
+    batches = [groups[i:i + bs] for i in range(0, len(groups), bs)]
+    if workers > 1:
+        from multiprocessing import get_context
+        with get_context('fork' if sys.platform.startswith('linux') else 'spawn').Pool(workers) as mp:
+            parts = mp.map(_ff_work, batches)
+    else:
+        parts = [_ff_work(b) for b in batches]
+    done = sorted([g for p in parts for g in p if g is not None], key=lambda g: len(g['cands']))
+    M, c, nz = FFM["model"], FFM["cfg"], FFM["norm"]
+    cl = lambda a: np.nan_to_num(np.asarray(a, np.float32), nan=0.0, posinf=0.0, neginf=0.0)
+    z = lambda a, k: (cl(a) - nz[k][0]) / nz[k][1]
+    acc = {}
+    P = c['MAXP']
+    i = 0
+    with torch.no_grad():
+        while i < len(done):
+            C = len(done[i]['cands']); G = max(1, pair_batch // max(C, 1))
+            b = done[i:i + G]; C = max(len(g['cands']) for g in b); G = len(b); i += G
+            m = np.zeros((G, C, P, c['NM']), np.float32); ct = np.zeros((G, C, c['NC']), np.float32)
+            cm = np.zeros((G, C), bool)
+            for j, g in enumerate(b):
+                n = len(g['cands']); m[j, :n] = z(g['match'], 'match'); ct[j, :n] = z(g['ctok'], 'cand'); cm[j, :n] = True
+            pk = np.stack([z(g['P'], 'peaks') for g in b]); st = np.stack([z(g['stok'], 'spec') for g in b])
+            pm = np.arange(P)[None, :] < np.array([g['k'] for g in b])[:, None]
+            T = lambda a, dt=torch.float32: torch.from_numpy(np.ascontiguousarray(a)).to(FFM["dev"], dt)
+            sc = M(T(m), T(ct), T(pk), T(st), T(pm, torch.bool), T(cm, torch.bool)).float().cpu().numpy()
+            for j, g in enumerate(b):
+                ri = int(g['meta']['key'].split('|')[0]); n = len(g['cands'])
+                a = acc.setdefault(ri, [np.zeros(n), 0]); a[0] += sc[j, :n]; a[1] += 1
+    for ri, r in enumerate(live):
+        nc = len(r["cand"])
+        if ri in acc:
+            v = acc[ri][0] / acc[ri][1]
+            ff = np.full(nc, v.min(), np.float32); ff[:len(v)] = v
+        else:
+            ff = np.zeros(nc, np.float32)
+        r["ff"] = ff
+    for r in recs: r.pop("ffq", None)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -432,11 +716,14 @@ def fit_from_rows(rows_paths, keep_groups=None):
     if keep_groups is not None:
         k = np.isin(G, list(keep_groups)); X, Y, M, Xo = X[k], Y[k], M[k], Xo[k]
     blocks = [str(b) for b in zs[0]["blocks"]]
+    pv_blocks = [str(b) for b in zs[0]["pv_blocks"]] if "pv_blocks" in zs[0].files else ["base"]
+    if ("ffx" in blocks or "ffx" in pv_blocks) and FFM is None:
+        raise RuntimeError("rows carry the FragFormer block: set E2_FF=<fragformer.pt>")
     pvr = [_hgb(X, Y, np.where(M == 0, w1, 1.0 - w1), sd, CFG.GBM) for w1 in PV_PRIORS for sd in PV_SEEDS]
     log(f"E2 pv-style ranker: {len(pvr)} GBMs on {X.shape[0]:,} rows x {X.shape[1]} features")
     ours = [_hgb(Xo, Y, np.where(M == 0, wA, 1.0 - wA), sd, RANK.GBM) for wA in RANK.W_A for sd in RANK.SEEDS]
     log(f"E2 no-fp ranker: {len(ours)} GBMs on {Xo.shape[0]:,} rows x {Xo.shape[1]} features")
-    return pvr, ours, blocks
+    return pvr, ours, blocks, pv_blocks
 
 
 def score_molecules(recs, rankers, blocks, use_fp):
@@ -490,35 +777,54 @@ def test_queries(te, efix_tims=False):
             a_ = np.asarray(r.ms2_mzs, np.float64) - (ELECTRON if fix else 0.0)
             specs.append((a_, np.asarray(r.ms2_normalized_intensities, np.float64))); precs.append(p)
         ces = np.array([parse_ce(v) for v in sub.collision_energy_ev.values], np.float32)
-        yield mid, specs, np.array(precs), list(sub.adduct.astype(str).values), modes, ces
+        yield mid, specs, np.array(precs), list(sub.adduct.astype(str).values), modes, ces, \
+            [family(x) for x in sub.instrument_type.values]
 
 
-def setup(train_path, pool_dir, fp_paths, code_dir, exclude_rows=None):
+def pc_queries(fpm, te, efix_tims):
+    """(mid, target neutral mass, PeakFormer logits) per molecule, the same way molecule_record computes them."""
+    out = []
+    for mid, raw_specs, precs, adducts, modes, ces, fams in test_queries(te, efix_tims):
+        nms = pv.neutral_mass(np.asarray(precs, np.float64), np.asarray(adducts, dtype=object))
+        nms = nms[np.isfinite(nms)]
+        if not len(nms): continue
+        out.append((mid, float(np.median(nms)), fpm.logits(fpm.items(raw_specs, precs, adducts, modes, ces, fams))))
+    return out
+
+
+def setup(train_path, pool_dir, fp_paths, code_dir, exclude_rows=None, te=None, efix_tims=False, workers=4):
     global POOL
     L = load_library(train_path, exclude_rows); log(f"library {len(L['prec']):,} spectra")
     POOL = load_pool(pool_dir, set(k for k in L["ik"] if k is not None))
+    fpm = FPModels(fp_paths, code_dir) if fp_paths else None
+    if os.environ.get("E2_PC") and te is not None and fpm is not None:   # PC: full-PubChem extension
+        try:   # POOL is only replaced at the very end of pc_extend, so a failure leaves the original pool
+            pc_extend(os.environ["E2_PC"], pc_queries(fpm, te, efix_tims), int(os.environ.get("E2_PC_K", "50")), workers,
+                      os.path.join(pool_dir, "bits.npy"), int(os.environ.get("E2_PC_DUMP", "0")))
+        except Exception as e:  # noqa: BLE001
+            log(f"PC: extension failed, original pool kept: {type(e).__name__}: {e}")
     L["row_p"] = POOL["k2i"].reindex(L["ik"]).fillna(-1).values.astype(np.int64)
     I = build_index(L)
-    fpm = FPModels(fp_paths, code_dir) if fp_paths else None
+    if os.environ.get("E2_FF"): setup_ff(os.environ["E2_FF"])
     return L, I, fpm
 
 
 def run_test(test_path, train_path, pool_dir, rows_paths, fp_paths, code_dir, workers=4, exclude_rows=None,
              efix_tims=False, limit=0, w_pv=0.88, keep_mids=None, keep_groups=None):
-    L, I, fpm = setup(train_path, pool_dir, fp_paths, code_dir, exclude_rows)
     te = pq.read_table(test_path).to_pandas()
     if keep_mids is not None: te = te[te.molecule_id.isin(keep_mids)]
     if limit:
         keep = sorted(te.molecule_id.unique())[:limit]; te = te[te.molecule_id.isin(keep)]
+    L, I, fpm = setup(train_path, pool_dir, fp_paths, code_dir, exclude_rows, te=te, efix_tims=efix_tims, workers=workers)
     log(f"test: {len(te):,} spectra / {te.molecule_id.nunique():,} molecules")
     recs = []
     for gi, q in enumerate(test_queries(te, efix_tims)):
-        recs.append(molecule_record(L, I, fpm, *q))
+        recs.append(molecule_record(L, I, fpm, *q[:6], fams=q[6]))
         if gi % 50 == 0: log(f"  channels {gi}")
     del L, I
     nu = compute_frag(recs, workers); log(f"MetFrag-lite on {nu} candidates")
-    pvr, ours, blocks = fit_from_rows(rows_paths, keep_groups)
+    pvr, ours, blocks, pv_blocks = fit_from_rows(rows_paths, keep_groups)
     s_ours = score_molecules(recs, ours, blocks, use_fp=False)
-    s_pv = score_molecules(recs, pvr, ["base"], use_fp=True)
+    s_pv = score_molecules(recs, pvr, pv_blocks, use_fp=True)
     bl = blend_scores(s_pv, s_ours, w_pv)
     return recs, dict(blend=bl, pv=s_pv, ours=s_ours)

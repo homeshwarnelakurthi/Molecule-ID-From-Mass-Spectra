@@ -1,0 +1,14 @@
+{
+  "id": "homeshwarrao/casmi26-eval-molset",
+  "title": "casmi26-eval-molset",
+  "code_file": "eval-molset.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": false,
+  "dataset_sources": ["homeshwarrao/casmi26-baseline-artifacts", "homeshwarrao/casmi26-holdout", "homeshwarrao/casmi26-ablation-b-code", "metric/rdkit-2026-3-3-wheel"],
+  "competition_sources": ["enveda-CASMI26-molecule-id-mass-spectra"],
+  "kernel_sources": ["homeshwarrao/casmi26-data-build", "homeshwarrao/casmi26-train-molset"],
+  "model_sources": []
+}

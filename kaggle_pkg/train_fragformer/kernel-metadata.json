@@ -1,0 +1,16 @@
+{
+ "id": "homeshwarrao/casmi26-train-fragformer",
+ "title": "casmi26-train-fragformer",
+ "code_file": "train-fragformer.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_internet": false,
+ "machine_shape": "NvidiaTeslaT4",
+ "dataset_sources": [],
+ "competition_sources": [],
+ "kernel_sources": ["homeshwarrao/casmi26-fragformer-data-s0", "homeshwarrao/casmi26-fragformer-data-s1",
+                    "homeshwarrao/casmi26-fragformer-data-s2", "homeshwarrao/casmi26-fragformer-data-ho"],
+ "model_sources": []
+}

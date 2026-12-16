@@ -1,0 +1,41 @@
+{
+ "id": "homeshwarrao/casmi26-exp356-asr",
+ "title": "casmi26-exp356-asr",
+ "code_file": "casmi26-exp356-asr.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_internet": false,
+ "dataset_sources": [
+  "sanpier/casmi-spectrum-model-v1",
+  "dmitriigluzdov/casmi26-fold-safe-fpnet",
+  "dmitriigluzdov/casmi26-natural-product-knowledge-table",
+  "dmitriigluzdov/casmi26-natural-product-panel-benchmark",
+  "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+  "ahmedberatozer/casmi26-glacier",
+  "ahmedberatozer/casmi26-iceberg",
+  "metric/rdkit-2026-3-3-wheel",
+  "ahmedberatozer/casmi26-v4b-models",
+  "ahmedberatozer/casmi26-v3-models",
+  "ahmedberatozer/casmi26-v2-pool",
+  "eveliaveldrine/rdkit-wheels",
+  "samartalwar/casmi-2026-spectral-library-massbankharmonized",
+  "taeyangg4/casmi26-extlib-gnps-full",
+  "taeyangg4/casmi26-fr3to25-clean",
+  "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets",
+  "bgunshui/casmi26-scorer-v2-model",
+  "ishankarnick/casmi-scorer-x1full",
+  "ishankarnick/casmi26-vt0",
+  "ishankarnick/casmi26-vtlp",
+  "sanpier/catalogue-experiment-saner"
+ ],
+ "competition_sources": [
+  "enveda-CASMI26-molecule-id-mass-spectra"
+ ],
+ "kernel_sources": [
+  "popwenman/casmi26-scorer-train-v80",
+  "homeshwarrao/casmi26-ext-library"
+ ],
+ "model_sources": []
+}

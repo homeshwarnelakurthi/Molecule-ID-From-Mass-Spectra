@@ -17,16 +17,26 @@ The hidden test set is natural products measured on a Bruker timsTOF instrument.
 
 ---
 
-## 1. Status
+## 1. Status — final
 
-| Item | Value |
-|---|---|
-| Final submission deadline | 2026-12-14 |
-| Best own pipeline (`v12`) | public LB 0.366 |
-| Best prize-eligible submission (`exp356-clean`) | public LB 0.418 |
-| Shared public stack, run unmodified (diagnostic only, not prize-eligible) | public LB 0.514 |
+The competition closed on 2026-12-14. **Final result: private MRR@25 0.371 (best of our 39 submissions), rank 3,451 of
+7,276 teams.** The winner scored 0.509; the prize line (5th) was 0.463.
 
-The public leaderboard scores only about 125–130 molecules. One molecule moved to rank 1 is worth roughly 0.004–0.008, and the standard error of a score is about 0.035. Decisions are therefore made on a local, leak-controlled holdout wherever it can measure the change, and on pre-registered leaderboard probes where it cannot (see §5).
+| Item | Public LB | Private LB |
+|---|---|---|
+| Best own pipeline (`v12`) | 0.366 | 0.337 |
+| Best prize-eligible submission (`E2A`) | 0.472 | 0.361 |
+| Best private score we achieved (`E2ENS`) | 0.459 | **0.371** |
+| Shared public stack, run unmodified (diagnostic only, not prize-eligible) | 0.514 | ~0.36 |
+
+The public leaderboard scored only about 125 molecules, so one molecule moved to rank 1 was worth roughly 0.008 and the
+standard error of a score was about 0.035. It turned out to be almost pure noise at our score level: across our last
+ten submissions the public score moved between 0.430 and 0.472 while every private score stayed inside 0.348–0.371.
+The leaderboard collapsed accordingly — 97.6% of teams above 0.50 public fell to 0.40 or below in private, and 797
+teams shared one identical public point (0.532 → 0.370).
+
+**Read this first: [`research/postmortem_vs_winners.md`](research/postmortem_vs_winners.md)** — a comparison of this
+work with the 1st, 2nd, 4th, 11th, 23rd and 33rd place solutions, what we got wrong, and why.
 
 ## 2. Repository layout
 
@@ -151,3 +161,13 @@ Since late November the strongest public notebooks (LB 0.487–0.514) have all r
   5. the submission kernel.
 
 The Python environment is listed in `requirements.txt`.
+
+---
+
+## 9. Licence and attribution
+
+Our own code and writing is MIT (see `LICENSE`). Third-party code we adapted, the Kaggle assets our notebooks
+consumed, and the upstream structure/spectral databases are all listed in [`NOTICE`](NOTICE), with their licences.
+
+Not included here: the competition data (CC BY-NC, no redistribution) and the 28 built notebooks that embed a
+third-party pipeline as `FROZEN_B64`. The scripts that build those notebooks are included.

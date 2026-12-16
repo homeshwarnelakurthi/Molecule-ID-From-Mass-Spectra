@@ -1,0 +1,18 @@
+{
+ "id": "homeshwarrao/casmi26-fragformer-data-ho",
+ "title": "casmi26-fragformer-data-ho",
+ "code_file": "casmi26-fragformer-data-ho.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": false,
+ "enable_internet": false,
+ "dataset_sources": [
+  "homeshwarrao/casmi26-holdout",
+  "metric/rdkit-2026-3-3-wheel",
+  "homeshwarrao/casmi26-frag-code"
+ ],
+ "competition_sources": [],
+ "kernel_sources": [],
+ "model_sources": []
+}

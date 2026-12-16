@@ -1,0 +1,15 @@
+{
+  "id": "homeshwarrao/casmi26-train-molset",
+  "title": "casmi26-train-molset",
+  "code_file": "train-molset.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": ["homeshwarrao/casmi26-baseline-artifacts", "metric/rdkit-2026-3-3-wheel"],
+  "competition_sources": ["enveda-CASMI26-molecule-id-mass-spectra"],
+  "kernel_sources": ["homeshwarrao/casmi26-train-fpnet2"],
+  "model_sources": []
+}

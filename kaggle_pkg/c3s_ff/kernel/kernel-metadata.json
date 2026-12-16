@@ -1,0 +1,20 @@
+{
+ "id": "homeshwarrao/casmi26-c3s-ff",
+ "title": "casmi26-c3s-ff",
+ "code_file": "casmi26-c3s-ff.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": false,
+ "enable_internet": false,
+ "dataset_sources": [
+  "metric/rdkit-2026-3-3-wheel",
+  "homeshwarrao/casmi26-holdout",
+  "homeshwarrao/casmi26-c3s-cands"
+ ],
+ "competition_sources": [],
+ "kernel_sources": [
+  "homeshwarrao/casmi26-train-fragformer"
+ ],
+ "model_sources": []
+}

@@ -105,7 +105,27 @@ creating one through the API would mean downloading and re-uploading about 6 GB.
 
 ## Smoke result
 
-RESULT_SMOKE
+**casmi26-exp356-vt v1, smoke (COMMIT_MODE 'smoke', GPU): PASSED.** 1,660 s. The log is in
+`kaggle_pkg/out_exp356_vt_v1/run.log`.
+
+- `submission.csv` is valid: 400 rows, columns `molecule_id,smiles`, 400 unique IDs, 1–25 candidates per row.
+- The only Traceback is the known, benign P5 one: "Engine 1 rerun molecules differ from the submission" (the 12-vs-400
+  smoke assertion). The P5 tail keeps the parent file.
+- What the VT cell printed:
+  - It used our tier (`/kaggle/input/notebooks/homeshwarrao/casmi26-vt-own`, 51,243,148 rows) and our prior
+    `vt_lp_own.npy`.
+  - Scorers: v1 at 0.15 and v80 (OURS_BUNDLE) at 0.5.
+  - 12 of 12 molecules scored, 0 failed. Window median 2,794 rows (vt0 ≈ 2,800), max 7,063. Runner took 70 s.
+  - Neural re-rank ran on 12 of 12 molecules; the channel's top-1 changed in 10.
+  - Stratum notrestpos: 134 of 400 molecules.
+  - `VT OVERLAY ... molecules 12/400 merge failures 0 changed 12 | first insert at rank 1: 3, 2-5: 9, 6+: 0`.
+  - Compared with `submission_before_vt.csv`: 12 lists changed, **3 with a different rank 1**.
+- **Watch the rank 1.** The public vt0 smoke had no rank-1 inserts (first insert at ranks 2-5 in all 12). Ours put a
+  virtual structure at rank 1 in 3 of 12.
+  - In the leaderboard history, secondary layers that move rank 1 have usually lost.
+  - Before relying on this, compare a pre-registered LB probe of this kernel against the same kernel with rank 1 locked
+    (`VT_RULE['c1'] = 99`, which keeps only the fill block at ranks 3-10).
+  - A cheaper alternative is c1 = 2.5.
 
 ## Caveats
 

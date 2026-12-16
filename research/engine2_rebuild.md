@@ -95,7 +95,7 @@ structures were seen), so class-1 rows under-state FP confidence.
 | `casmi26-engine2-rows-e2v1-s0/s1/s2` | 9,330 query structures, 3 shards | s0 / s1 / s2: 3,107 / 3,106 / 3,105 queries → 4,796 / 4,806 / 4,777 lists, 240,827 / 230,388 / 223,886 rows (total 14,379 lists, 695,101 rows; prvsiyan had 1,638 lists / 142,762 rows, megayak 4,500 / 399,790). 8 % of sims had no positive in the ±10 ppm window; class-1 sims impossible for 37 % of structures (only one source / only representative spectra). |
 | `casmi26-engine2-eval-orig` / `-ours` | holdout comparison (§3) | |
 | `casmi26-exp356-e2` v1 | exp356_clean + Engine 2, **pilot rows only (862 rows)** | smoke COMPLETE: Engine 2 ran in 203 s on 12 molecules (PeakFormer on cuda), `eng_lists.json` 12 lists, ICE_UNION added 844 Engine-2 candidates, RANK2_OVERLAY inserted 1; `submission.csv` 400 rows, unique ids, 1–25 candidates; no Traceback in any log. **This is the version the coordinator submitted as probe E2. It is under-trained.** |
-| `casmi26-exp356-e2` v2 | same code (frozen SHA 954b9e82…), rows = e2v1 s0+s1+s2 | see §5 |
+| `casmi26-exp356-e2` v2 | same code (frozen SHA 954b9e82…), rows = e2v1 s0+s1+s2 | smoke COMPLETE: rankers fitted on 695,101 rows (8 + 4 GBMs, ≈10 min), Engine 2 771 s, 12 lists, ICE_UNION +820, RANK2 inserted 1; submission.csv 400 rows, unique, 1–25; no Traceback. **This is the version to probe.** |
 
 `exp356_e2` edits (`kaggle_pkg/exp356_e2/build_e2.py` regenerates the notebook from exp356_clean). Frozen cell 32:
 `ENG_FILES` = our pv.py / e2_engine.py / e2_runner.py; the public eng_runner write removed; `CLEAN_ENGINE2 = True`.
@@ -171,10 +171,35 @@ These are candidates for the 0.096 gap (clean 0.418 vs as-is fork 0.514). They c
 - Item 10 (fpnet-full1) and items 14 / 16 are the largest single asset changes.
 
 ## 5. Status and remaining eligibility caveats
-- exp356_e2 v1 smoke: COMPLETE (pilot rows). v2 (full rows): pushed 2026-12-02 22:00 UTC, see COLLAB.md for its status.
+- exp356_e2 v1 smoke: COMPLETE (pilot rows, submitted as probe E2). v2 (full rows): smoke COMPLETE. Hidden-test runtime estimate: Engine 2 ≈ 10 min of fitting + ≈2–4 s per molecule, well inside its 4 h timeout.
 - **Caveats:**
   - Engine 2's *code* is the public notebook's (pv.py / casmi_engine.py, prvsiyan lineage, embedded in a public notebook; licence = Kaggle notebook default Apache-2.0, not stated explicitly).
   - fpnet2 and rows are ours with published code.
   - Pool sources are public (COCONUT CC BY, LOTUS CC0, ChEBI CC BY, LMSD CC BY, PubChemLite CC BY) with download URLs. The download dates go into the manifest once the pool kernel is re-run.
   - The rest of exp356_clean keeps its RISKY items (Özer v4b/v3/v2-pool, PubChem popularity tier, ICEBERG/GLACIER wrappers), unchanged by this work.
   - Not bit-reproducible: Kaggle CPU thread order, plus HistGBM is deterministic per seed but its row order depends on shard order (fixed by filename sort).
+
+## 6. Bisect results and path C (2026-12-03)
+- **V4G = 0.422** (clean 0.418 + bundle FP-bank model fpnet_full1). Item 10 is worth ~+0.004, so it is not the gap.
+  Training our own FP-bank model (kaggle_pkg/train_bank_full, Colab notebook) is shelved.
+- Probes pushed 21:3x UTC, both Engine 2 off:
+  - **GL0** (kaggle_pkg/exp356_gl0): clean, with item 3 (GLACIER re-order of every main list, may move rank 1) disabled.
+  - **ASR** (kaggle_pkg/exp356_asr): clean, with items 10 + 14-16 restored (public ext-lib A+B, FR 3-25, VT tier, bundle).
+- Reading: ASR high (>=0.48) -> the gap is in the asset tiers (VT / FR 3-25 / ext-lib); next split those three and
+  rebuild the winner with our own build code. ASR ~0.42-0.44 -> the gap is Engine 2 + frozen code (items 1-9, 12):
+  GL0 and the full-rows Engine-2 probe (exp356_e2f) are next.
+- **BASELINE-FULL = 0.335** (own pipeline v12 = 0.366, with its two models retrained on all training rows; kaggle_pkg/kernel_full).
+  Pre-registered 0.37-0.38, so this is a clear miss (-0.031). Likely cause: the downstream stages (scorer / fusion
+  weights) were fit on held-out-style model outputs, and full-data models shift those inputs. Do not retrain own models
+  on all rows without refitting the stages that consume them.
+- **ASR = 0.432** (clean + ext-lib A+B, FR 3-25, VT tier, bundle; Engine 2 off). The public asset tiers together are
+  worth only +0.014, so ~0.08 of the fork's 0.514 sits in Engine 2 plus the frozen-code items (9, 11, 12).
+- **GL0 = 0.400**. Disabling the Engine-2-off ICE/GLACIER re-order COSTS 0.018, so that re-order is a gain and stays.
+  The "prime suspect" in item 3 is cleared.
+- Next: **E2 v2** (our Engine 2, full ranker rows) submitted 2026-12-05 ~00:50 UTC, pre-registered 0.44-0.47 / ~0.43.
+  E2F (full-data fpnet2 swapped in at inference) is on hold: BASELINE-FULL showed that swapping full-data models
+  under stages fit on held-out outputs lost 0.031.
+
+- 2026-12-05 07:04 UTC: **E2 v2 = 0.449** (pre-registered 0.44-0.47 "if more rows make our Engine 2 work"). Full
+  ranker rows lift our own Engine 2 from 0.427 (862 pilot rows) to 0.449 on clean (0.418): +0.031 over clean and +0.017
+  over ASR (public assets). Eligible base for the next combinations: E2 v2 + public asset tiers (ASR switches) + FFX.
