@@ -1,4 +1,4 @@
-"""Packed <-> padded tensor helpers for the DGL shim (team homi, MIT)."""
+"""Packed <-> padded tensor helpers for the DGL shim (MIT)."""
 import torch
 
 

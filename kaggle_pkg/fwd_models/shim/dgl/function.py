@@ -1,4 +1,4 @@
-"""Builtin message / reduce function descriptors for the DGL shim (team homi, MIT)."""
+"""Builtin message / reduce function descriptors for the DGL shim (MIT)."""
 
 
 class _Message:

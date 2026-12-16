@@ -1,6 +1,6 @@
 """Minimal pure-PyTorch stand-in for the small part of the DGL API that ms-pred ICEBERG / GLACIER inference uses.
 
-Written from scratch for team homi (CASMI 2026); MIT licence (see ../../LICENSE). It is NOT the DGL library: only
+Written from scratch for CASMI 2026; MIT licence (see ../../LICENSE). It is NOT the DGL library: only
 homogeneous graphs, the batched-graph bookkeeping, node subgraphs / reordering, builtin message passing
 (copy_u / copy_e / u_mul_e / u_add_e with sum / mean / max / min) and edge UDFs are implemented. Anything else raises.
 

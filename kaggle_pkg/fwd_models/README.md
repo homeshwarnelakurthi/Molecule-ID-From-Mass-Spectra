@@ -1,4 +1,4 @@
-# casmi26-fwd-models (team homi, private)
+# casmi26-fwd-models (private)
 
 Offline forward-model runner for the CASMI 2026 re-ranker: ICEBERG 2.1 with the official MassSpecGym `msg_all`
 weights (and the official MassSpecGym GLACIER checkpoint, not wired up yet). Positive mode, [M+H]+ / [M+Na]+.

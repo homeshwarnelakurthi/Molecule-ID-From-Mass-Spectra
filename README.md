@@ -1,6 +1,6 @@
 # Molecule Identification from Mass Spectra — Enveda CASMI 2026
 
-This repository holds the code, experiments and research record of team **homi** for the Kaggle competition
+This repository holds my code, experiments and research record for the Kaggle competition
 [Enveda CASMI 2026 – Molecule ID From Mass Spectra](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra).
 
 **The task:** given the tandem mass spectra (MS/MS) of an unknown natural product, return a ranked list of up to 25 candidate structures (SMILES).

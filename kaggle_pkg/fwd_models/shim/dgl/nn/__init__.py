@@ -1,4 +1,4 @@
-"""Graph pooling modules for the DGL shim (team homi, MIT). Only what ms-pred inference instantiates."""
+"""Graph pooling modules for the DGL shim (MIT). Only what ms-pred inference instantiates."""
 import torch
 from torch import nn as _nn
 

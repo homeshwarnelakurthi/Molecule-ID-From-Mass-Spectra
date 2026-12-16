@@ -189,7 +189,6 @@ attribution requirement, but this does not affect eligibility.
 | Final submission deadline **2026-12-14 23:59 UTC** | Plan the last GPU training run to finish by about 12-10 |
 | 5 submissions/day, 2 final selections | At least one selection must be fully reproducible (rebuilt DBs + refit ranker); one compliant pick is enough (#748065) |
 | Team size ≤ 5 | OK |
-| Team name **"homi"** | **User action:** set it on the Kaggle Team page (cannot be done from here) |
 | Notebook: ≤ 9 h, internet off, `submission.csv` | CPU notebook 566 s, internet off, output asserted |
 | NIST / NIST-derived banned; SIRIUS/CSI:FingerID banned | None used |
 | External data public, free, equally accessible; CC BY-NC allowed since 10-17 | COCONUT (CC BY 4.0), LOTUS (CC BY 4.0 / CC0), PubChem (public domain) |
@@ -217,7 +216,7 @@ attribution requirement, but this does not affect eligibility.
 1. Run `build_candidate_dbs.py pubchem` with a frozen rule, then run the holdout on the rebuilt tables (COCONUT +
    LOTUS + PubChem), refit `ranker.txt`, and upload a new `casmi26-candidate-dbs` version with CC BY 4.0 metadata.
 2. Add an MIT `LICENSE` file; include `scripts/validation`, `scripts/data` and `reproduce_all.md` in the prize package.
-3. Set the team name "homi" on the Team page; pin the notebook environment for the final versions.
+3. Pin the notebook environment for the final versions.
 4. Run the T4 timing dry run before any new `fp_model2.py` job; add resume support before multi-session training.
 5. Re-version `casmi26-baseline-artifacts` with the synced code. The changes are comments and logging only, so
    there is no need to do it before the next real model update.

@@ -1,4 +1,4 @@
-"""Placeholder for pygmtools (team homi, MIT). ms-pred uses it only in training losses; inference never calls it."""
+"""Placeholder for pygmtools (MIT). ms-pred uses it only in training losses; inference never calls it."""
 
 
 def _unsupported(*a, **k):

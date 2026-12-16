@@ -1,4 +1,4 @@
-# CASMI 2026 forward-model setup on Kaggle (GPU T4, internet ON; not a submission notebook). Team homi.
+# CASMI 2026 forward-model setup on Kaggle (GPU T4, internet ON; not a submission notebook)..
 # Inputs: homeshwarrao/casmi26-fwd-models (our runner + vendored ms-pred + official checkpoints), competition data.
 # 1. env report; 2. re-download the official MassSpecGym ICEBERG / GLACIER checkpoints from the ms-pred README links
 #    and verify they are byte-identical to the packaged ones; 3. pip-download the wheels the offline runner needs for

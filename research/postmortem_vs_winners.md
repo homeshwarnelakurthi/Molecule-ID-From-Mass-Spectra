@@ -1,7 +1,7 @@
 # CASMI 2026 post-mortem: our pipeline vs the winning solutions
 
-Final: **Homii_N, private 3,451 of 7,276 teams.** Best private score across all 39 of our submissions: **0.371**
-(E2ENS). Mean private across our submissions: 0.325. Winner: 0.509. Prize line (5th): 0.463.
+Final: **private rank 3,451 of 7,276.** Best private score across all 39 submissions: **0.371** (E2ENS).
+Mean private across submissions: 0.325. Winner: 0.509. Prize line (5th): 0.463.
 
 Sources: the 1st, 2nd, 4th, 11th, 23rd and 33rd place write-ups on the competition's write-up pages (December 14-16 2026).
 
@@ -16,7 +16,7 @@ Sources: the 1st, 2nd, 4th, 11th, 23rd and 33rd place write-ups on the competiti
 | Jensen's mole(cule)s (4th) | 0.526 | **0.465** | ~2,443 -> 4 |
 | ShunkiKyoya (11th) | 0.427 | **0.448** | 4,528 -> 11 |
 | N / Kozinkin (23rd) | 0.486 | 0.433 (0.442 unpicked) | - |
-| **Homii_N (us)** | **0.514** (fork) / 0.472 (eligible) | **0.361-0.371** | 2,784 -> 3,451 |
+| **This work** | **0.514** (fork) / 0.472 (eligible) | **0.361-0.371** | 2,784 -> 3,451 |
 
 The 1st place write-up states: "public notebooks start showing up at about #500 at 0.377 and below (0.132 below my
 score)". The 2nd place write-up is more precise: **"every fusion with the original public stack scored 0.36-0.45 on the

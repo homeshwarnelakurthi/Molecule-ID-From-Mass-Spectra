@@ -1,11 +1,11 @@
-# "Before modelling" checklist — Enveda CASMI 2026 (team homi)
+# "Before modelling" checklist — Enveda CASMI 2026 
 
 Playbook: `H:\IEEEcomp\KAGGLE_PLAYBOOK.md`. Status as of 2026-11-09. ✅ done · 🟡 partial · ⏳ needs a user action · ❌ open.
 
 | # | Checklist item | Status | Evidence / result |
 |---|---|---|---|
 | 1 | Read rules, evaluation, data and **every** discussion thread | ✅ | All 149 threads with comments: [discussion_synthesis.md](discussion_synthesis.md); tabs: [00_competition_overview.md](00_competition_overview.md) |
-| 2 | Final-selection rules, limits, deadlines | ✅ | 5 subs/day, 2 final picks, team ≤ 5. Entry + **team merge 2026-12-07**, final **2026-12-14 23:59 UTC**. ⏳ Set team name **"homi"** on Kaggle → competition → Team tab |
+| 2 | Final-selection rules, limits, deadlines | ✅ | 5 subs/day, 2 final picks, team ≤ 5. Entry + **team merge 2026-12-07**, final **2026-12-14 23:59 UTC**. |
 | 3 | Reproducibility rules | ✅ | Notebook-only, ≤ 9 h, internet off; public data incl. CC-BY-NC OK; **NIST, METLIN, SIRIUS/CSI:FingerID banned**; winners deliver training + inference code (MIT); every weight/intermediate needs its generation code. Audit: [compliance_audit.md](compliance_audit.md) |
 | 4 | Leakage / time rules | ✅ | Hidden test swapped in at rerun; visible `test.parquet` = enveda-180 copies (useless for validation, hard-coding its IDs gains nothing). Electron-mass m/z offset fixed only in hidden test → we correct train enveda rows |
 | 5 | Explore the data (how made, noise, rare events, balance) | ✅ | [eda_report.md](eda_report.md): 11 libraries, domain shift (drug-like enveda-180 vs NP test), formate adduct mislabels, 47k duplicate spectra, 4.4% wrong shipped IK14 |

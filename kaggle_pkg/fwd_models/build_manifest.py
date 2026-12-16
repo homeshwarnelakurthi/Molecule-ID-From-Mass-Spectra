@@ -1,5 +1,5 @@
 """Write MANIFEST.json (sha256 + bytes of every file, checkpoint provenance) for the casmi26-fwd-models package.
-Team homi, MIT.   python build_manifest.py [package_dir]"""
+MIT.   python build_manifest.py [package_dir]"""
 import hashlib
 import json
 import sys
@@ -37,7 +37,7 @@ PROVENANCE = {
             'downloaded_utc': '2026-11-10',
         },
     },
-    'own_code': 'fwd_predict.py, shim/, scripts/, build_manifest.py: team homi, MIT (LICENSE). Written from scratch; '
+    'own_code': 'fwd_predict.py, shim/, scripts/, build_manifest.py: MIT (LICENSE). Written from scratch; '
                 'checked numerically against real dgl 2.2.1 + torch_scatter 2.1.2 (60 molecules, identical peaks).',
 }
 

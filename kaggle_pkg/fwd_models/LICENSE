@@ -1,8 +1,8 @@
 MIT License
 
-Copyright (c) 2026 team homi (Kaggle: homeshwarrao), CASMI 2026
+Copyright (c) 2026 Homeshwar Nelakurthi (Kaggle: homeshwarrao), CASMI 2026
 
-Applies to the files written by team homi in this package: fwd_predict.py, shim/ (dgl, torch_scatter and
+Applies to the files written by the author in this package: fwd_predict.py, shim/ (dgl, torch_scatter and
 pygmtools stand-ins; NOT the DGL / PyG / pygmtools libraries), scripts/, build_manifest.py, README.md.
 The vendored ms-pred source in src/ms_pred is Copyright (c) 2023 Samuel Goldman et al., MIT (src/ms_pred/LICENSE).
 The checkpoints in ckpt/ are the official MassSpecGym-trained ms-pred weights (provenance in MANIFEST.json).

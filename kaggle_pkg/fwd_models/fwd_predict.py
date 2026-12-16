@@ -1,7 +1,7 @@
 """fwd_predict: offline structure -> MS/MS forward-model runner (ICEBERG 2.1 MassSpecGym `msg_all` weights,
 optionally GLACIER MassSpecGym weights) for the CASMI 2026 re-ranker.
 
-Team homi, MIT licence (see LICENSE). The model code is the vendored, unmodified MIT ms-pred source in ./src
+MIT licence (see LICENSE). The model code is the vendored, unmodified MIT ms-pred source in ./src
 (commit in MANIFEST.json); DGL / torch_scatter / pygmtools are replaced by our own pure-PyTorch shims in ./shim.
 
 Use as a module (call bootstrap() BEFORE anything imports rdkit in this process):

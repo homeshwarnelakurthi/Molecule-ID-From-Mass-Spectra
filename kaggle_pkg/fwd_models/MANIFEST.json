@@ -26,7 +26,7 @@
    "downloaded_utc": "2026-11-10"
   }
  },
- "own_code": "fwd_predict.py, shim/, scripts/, build_manifest.py: team homi, MIT (LICENSE). Written from scratch; checked numerically against real dgl 2.2.1 + torch_scatter 2.1.2 (60 molecules, identical peaks).",
+ "own_code": "fwd_predict.py, shim/, scripts/, build_manifest.py: MIT (LICENSE). Written from scratch; checked numerically against real dgl 2.2.1 + torch_scatter 2.1.2 (60 molecules, identical peaks).",
  "built_utc": "2026-11-10T18:15:49Z",
  "total_mb": 302.1,
  "files": {

@@ -1,5 +1,5 @@
 # CASMI 2026: ICEBERG (MassSpecGym msg_all) forward-model features for the honest holdout. Kaggle GPU T4, internet OFF.
-# Team homi. Inputs:
+#. Inputs:
 #   homeshwarrao/casmi26-fwd-models      runner (fwd_predict.py, shims, vendored ms-pred, official ckpts, wheels),
 #                                        scripts/fwd_features.py, msg_ik14.txt
 #   homeshwarrao/casmi26-baseline-artifacts  our pipeline code (features.py / common.py for query preprocessing)

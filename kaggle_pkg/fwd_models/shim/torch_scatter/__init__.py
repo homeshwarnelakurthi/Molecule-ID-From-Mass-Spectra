@@ -1,4 +1,4 @@
-"""Pure-PyTorch stand-in for the torch_scatter functions used by ms-pred inference (team homi, MIT).
+"""Pure-PyTorch stand-in for the torch_scatter functions used by ms-pred inference (MIT).
 
 Empty output positions are 0 (as in torch_scatter); arg-outputs of empty positions are src.size(dim).
 """
